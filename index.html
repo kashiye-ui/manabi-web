@@ -85,6 +85,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 #v-kana.see .kana-box{height:auto;aspect-ratio:1}
 .word{text-align:center;font-size:22px;margin:14px 0}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* しっているかな？ */
+.know-ov{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;padding:12px 16px;gap:10px;overflow:auto;color:var(--ink)}
+.know-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.know-badge{background:#FFC83D;color:#16263D;font-weight:900;border-radius:999px;padding:4px 16px;font-size:20px}
+.know-lab{font-weight:900;font-size:18px;color:var(--muted)}
+.know-skip{margin-left:auto}
+.know-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr;gap:16px;align-items:start}
+.know-pic{position:relative;width:100%;height:0;padding-bottom:75%;border-radius:22px;overflow:hidden;background:var(--surface)}
+.know-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:kzoom 14s ease-out both}
+@keyframes kzoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.know-txt h2{font-size:clamp(30px,6vh,52px);margin:0 0 6px}
+.know-s{font-size:clamp(18px,3.4vh,28px);line-height:1.75;margin:0}
+.know-s span{display:block}
+.know-q{margin-top:12px;font-weight:900;font-size:clamp(19px,3.5vh,28px)}
+.know-c{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.know-c button{flex:1 1 0;min-width:100px;background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:18px;color:var(--ink)}
+.know-c button b{font-size:44px;line-height:1.1}
+.know-c button.ok{border-color:var(--good);background:color-mix(in srgb,var(--good) 25%,var(--surface))}
+.know-c button.ng{opacity:.4}
+.know-x{margin-top:10px;font-size:clamp(16px,2.7vh,21px);font-weight:700;line-height:1.6}
+.know-end{margin-top:12px}
+.kz-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;grid-auto-rows:max-content}
+.kz-it{background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink);font-weight:900;font-size:15px}
+.kz-it .th{position:relative;display:block;height:0;padding-bottom:75%;border-radius:12px;overflow:hidden}
+.kz-it .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (orientation:landscape){.know-main{grid-template-columns:minmax(0,min(56%,calc((100dvh - 90px) * 1.333))) minmax(0,1fr);align-items:center}}
 /* ひらがなの ことば（2〜3もじ）。おおきさは JS（kwFit）で px で きめる（タブレットの WebView で aspect-ratio が きかない ことが あるため） */
 #v-kana.word .kana-wrap{display:none}
 .kw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0;align-self:stretch}
@@ -788,7 +814,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
       <div><div class="lab" id="tk-lab">YouTubeのチケット</div><div class="time" id="tk-time">00:00</div></div>
       
     </div>
-    <div class="meta"><span class="pill" id="streak"></span><button class="pill" id="to-book"></button><button class="pill" id="to-album">おもいでを みる</button></div>
+    <div class="meta"><span class="pill" id="streak"></span><button class="pill" id="to-book"></button><button class="pill" id="to-know">📖 しってる ずかん</button><button class="pill" id="to-album">おもいでを みる</button></div>
     <div class="card3" id="card3" aria-label="スタンプカード"></div>
     </div>
     <div class="hr"><div class="missions" id="missions"></div>
@@ -1060,6 +1086,8 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
     </div>
     <div class="panel" id="parent-panel" hidden>
       <button type="button" class="btn" id="gr-open">📈 成長の記録を見る（得意・苦手・好き）</button>
+      <div class="small" id="know-today" style="margin-top:8px"></div>
+      <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="set-know" style="width:auto"> 「しっているかな？」を出す（その日の最初・使用30分・1時間のとき、ホームに戻った区切りで）</label>
       <div id="wu-row" hidden style="margin-top:10px"><div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn ghost" id="wu-btn">アップデートを確認</button><span class="small" id="wu-msg"></span></div><div class="small" id="wu-ver"></div></div>
       <label>スタンプ3つ（違うゲーム3つ）でもらえるチケット（分）<input id="set-per" type="number" min="1" max="60" inputmode="numeric"></label>
       <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn ghost" id="ci-again">スタンプの説明を子どもにもう一度見せる</button></div>
@@ -1445,7 +1473,7 @@ function ttsSay(t){
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-window.syncFromNative=function(sec){S.sec=Math.max(0,sec|0);save();if(!$('#v-home').hidden)renderHome();
+window.syncFromNative=function(sec){try{knowUse(Math.max(0,(S.sec|0)-(sec|0)))}catch(e){}S.sec=Math.max(0,sec|0);save();if(!$('#v-home').hidden)renderHome();
   say(S.sec<=0?(S.name?S.name+'、':'')+'じかんだよ。よくがんばったね！ また ミッションしようね':(S.name?S.name+'、':'')+'おかえり！')};
 
 /* ---- navigation ---- */
@@ -1703,6 +1731,7 @@ function renderHome(){
   if(!greeted&&(NATIVE()||FAM.length)){if(NATIVE()&&!FAM.length){greeted=true;say((S.name?S.name+'、こんにちは！':'こんにちは！')+'きょうも いっしょに あそぼうね！')}else if(FAM.length){greeted=true;showHello()}}
   renderFamRow();$('#to-album').textContent='おもいでを みる'+(albN?' '+albN:'');
   $('#tv-btn').disabled=S.sec<=0;renderApps();
+  try{const n=KNOW.filter(x=>knowS().seen[x.id]).length;$('#to-know').textContent='📖 しってる ずかん'+(n?' '+n:'');renderKnowToday();knowMaybe()}catch(e){}
   $('#tv-hint').textContent=S.sec>0?'YouTubeをみられるよ':'ミッションをクリアして、チケットをもらおう';
 }
 const ICON={};
@@ -2174,6 +2203,210 @@ kwCv.addEventListener('pointerdown',e=>{if(!kw||kw.ok)return;kwStopAnim();kwDraw
 kwCv.addEventListener('pointermove',e=>{if(!kwDrawing||!kw)return;kwCtx.strokeStyle=cssv('--on-c');kwCtx.lineWidth=kwLW();kwCtx.lineCap='round';kwCtx.lineJoin='round';kwCtx.beginPath();kwCtx.moveTo(kwLast[0],kwLast[1]);
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const p=kwPos(ev);kw.cur&&kw.cur.push(kwU(p));kwCtx.lineTo(p[0],p[1]);kwLast=p}kwCtx.stroke()});
 ['pointerup','pointercancel'].forEach(t=>kwCv.addEventListener(t,()=>{if(!kwDrawing)return;kwDrawing=false;if(!kw)return;const s=kw.cur;kw.cur=null;if(s)kwStroke(s)}));
+
+const KNOW=[
+{id:'penguin',t:'animal',n:'ペンギン',s:['ペンギンは とりの なかまだよ。','でも、そらは とべないんだ。','そのかわり、つばさを つかって うみの なかを びゅーんと およぐよ。'],q:'ペンギンが とくいなのは どれかな？',c:[['🌊','およぐ'],['☁️','そらを とぶ'],['🌳','きのぼり']],x:'つばさを ひれのように うごかして およぐんだよ。',p:'emperor penguins swimming fast underwater in clear blue Antarctic sea, bubbles trailing'},
+{id:'giraffe',t:'animal',n:'キリン',s:['キリンは せかいで いちばん せが たかい どうぶつだよ。','ながい くびで、たかい きの はっぱを たべるんだ。','したも ながくて、むらさきいろ なんだよ。'],q:'キリンの したは なにいろかな？',c:[['🟣','むらさき'],['🟢','みどり'],['🟡','きいろ']],x:'キリンの したは くろっぽい むらさきいろ なんだよ。',p:'a giraffe on the African savanna stretching its long neck to eat acacia leaves, its long dark purple tongue visible'},
+{id:'elephant',t:'animal',n:'ゾウ',s:['ゾウは りくで いちばん おおきい どうぶつだよ。','ながい はなは、てみたいに つかえるんだ。','はなで みずを すって、シャワーみたいに かけたりするよ。'],q:'ゾウの はなで できるのは どれかな？',c:[['💧','みずを すう'],['☁️','そらを とぶ'],['💡','ひかる']],x:'はなで みずを すったり、たべものを つかんだり できるんだよ。',p:'an African elephant spraying water over its back with its trunk at a watering hole, droplets sparkling in sunlight'},
+{id:'octopus',t:'animal',n:'タコ',s:['タコの あしは 8ぽん あるよ。','こまった ときは、くろい すみを はいて にげるんだ。','からだの いろを かえて、かくれるのも じょうずだよ。'],q:'タコの あしは なんぼんかな？',c:[['8️⃣','8ぽん'],['4️⃣','4ほん'],['🔟','10ぽん']],x:'タコの あしは 8ぽん。イカは 10ぽん だよ。',p:'a red octopus on a coral reef with its eight arms spread out, clear tropical water'},
+{id:'koala',t:'animal',n:'コアラ',s:['コアラは オーストラリアに すんでいるよ。','ユーカリという きの はっぱだけを たべるんだ。','1にちの ほとんどを、きの うえで ねて すごすよ。'],q:'コアラが たべるのは どれかな？',c:[['🌿','ユーカリの はっぱ'],['🐟','さかな'],['🍖','にく']],x:'コアラは ユーカリの はっぱを たべるんだよ。',p:'a koala hugging a eucalyptus tree branch and chewing leaves, sleepy face, soft daylight'},
+{id:'owl',t:'animal',n:'フクロウ',s:['フクロウは よるに げんきに うごく とりだよ。','くびを くるっと、うしろの ほうまで まわせるんだ。','とぶ ときの はねの おとが、とても しずかだよ。'],q:'フクロウが げんきに うごくのは いつかな？',c:[['🌙','よる'],['☀️','あさ'],['🌤️','おひる']],x:'フクロウは よるに えさを さがすんだよ。',p:'a barn owl flying silently through a moonlit forest at night, wings spread wide'},
+{id:'whale',t:'animal',n:'クジラ',s:['シロナガスクジラは せかいで いちばん おおきい どうぶつだよ。','クジラは さかなじゃなくて、おっぱいで あかちゃんを そだてるんだ。','せなかの あなから いきを するよ。'],q:'クジラは どこから いきを するかな？',c:[['💨','せなかの あな'],['👂','みみ'],['🐋','しっぽ']],x:'せなかの あなから いきを はくと、しおふきに なるんだよ。',p:'a huge blue whale at the ocean surface spouting a tall column of mist from its blowhole, calm sea'},
+{id:'cheetah',t:'animal',n:'チーター',s:['チーターは りくで いちばん あしが はやい どうぶつだよ。','はしると、くるまと おなじくらい はやいんだ。','からだには くろい てんてんの もようが あるよ。'],q:'いちばん はやく はしる どうぶつは どれかな？',c:[['🐆','チーター'],['🐢','カメ'],['🐘','ゾウ']],x:'チーターは みじかい きょりなら いちばん はやいんだよ。',p:'a cheetah sprinting at full speed across golden grassland, dust flying, dynamic motion'},
+{id:'kangaroo',t:'animal',n:'カンガルー',s:['カンガルーの おかあさんの おなかには、ふくろが あるよ。','あかちゃんは その ふくろの なかで そだつんだ。','ながい あしで、ぴょーんと ジャンプするのが とくいだよ。'],q:'カンガルーの あかちゃんが いるのは どこかな？',c:[['👜','おなかの ふくろ'],['🌳','きの うえ'],['🏜️','すなの なか']],x:'おかあさんの ふくろの なかで あんしんして そだつんだよ。',p:'a mother kangaroo standing in the Australian outback with a baby joey peeking out of her pouch'},
+{id:'bee',t:'animal',n:'ミツバチ',s:['ミツバチは はなの みつを あつめるよ。','あつめた みつから、はちみつを つくるんだ。','おしりを ふる ダンスで、なかまに はなの ばしょを おしえるよ。'],q:'ミツバチが つくるのは どれかな？',c:[['🍯','はちみつ'],['🥛','ぎゅうにゅう'],['🧃','ジュース']],x:'はなの みつを すにはこんで、はちみつに するんだよ。',p:'a honeybee collecting nectar on a bright flower, close-up, pollen on its legs, soft focus garden'},
+{id:'seaturtle',t:'animal',n:'ウミガメ',s:['ウミガメは、すなはまに たまごを うむよ。','うまれた あかちゃんは、うみに むかって いっしょうけんめい あるくんだ。','おおきく なったら、ひろい うみを たびするよ。'],q:'ウミガメが たまごを うむのは どこかな？',c:[['🏖️','すなはま'],['⛰️','やまの うえ'],['🌳','きの うえ']],x:'あたたかい すなの なかで たまごが かえるんだよ。',p:'tiny baby sea turtles crawling across a sandy beach toward the ocean waves at sunrise'},
+{id:'bat',t:'animal',n:'コウモリ',s:['コウモリは、そらを とべる どうぶつだよ。','とりじゃなくて、おっぱいで あかちゃんを そだてるんだ。','おひるは、さかさまに ぶらさがって ねているよ。'],q:'コウモリは どうやって ねるかな？',c:[['🙃','さかさまに ぶらさがる'],['🧍','たって ねる'],['🏊','およぎながら']],x:'あしで つかまって、さかさまで ねるんだよ。',p:'small fruit bats hanging upside down from a tree branch, wrapped in their wings, warm evening light'},
+{id:'panda',t:'animal',n:'パンダ',s:['パンダは しろと くろの もようの くまだよ。','タケや ササを、1にちに たくさん たべるんだ。','ちゅうごくの やまに すんでいるよ。'],q:'パンダが すきな たべものは どれかな？',c:[['🎋','タケ'],['🍌','バナナ'],['🐟','さかな']],x:'パンダは 1にちの はんぶんくらい、タケを たべているんだよ。',p:'a giant panda sitting in a bamboo forest happily munching on a bamboo stalk'},
+{id:'seaotter',t:'animal',n:'ラッコ',s:['ラッコは、うみに ぷかぷか うかんで くらしているよ。','おなかの うえで、かいを わって たべるんだ。','ねる ときは、ながされないように かいそうを からだに まくよ。'],q:'ラッコは どこで ねるかな？',c:[['🌊','うみに うかんで'],['🌳','きの うえ'],['🕳️','つちの なか']],x:'ラッコは うみに うかんだまま ねるんだよ。',p:'a sea otter floating on its back in calm sea, wrapped in kelp, holding a shell on its belly'},
+{id:'camel',t:'animal',n:'ラクダ',s:['ラクダは すなの さばくに すんでいるよ。','せなかの こぶには、あぶらが はいっているんだ。','だから、ごはんが すくなくても げんきで いられるよ。'],q:'ラクダの こぶに はいっているのは どれかな？',c:[['🧈','あぶら'],['💧','みず'],['⚽','ボール']],x:'こぶの なかは みずじゃなくて、あぶら なんだよ。',p:'a camel with a big hump walking across golden sand dunes in the desert under a clear sky'},
+{id:'ant',t:'animal',n:'アリ',s:['アリは とても ちいさい むしだよ。','でも、じぶんより ずっと おもい ものを はこべるんだ。','なかまと きょうりょくして、つちの なかの すで くらしているよ。'],q:'アリは じぶんより おもい ものを はこべるかな？',c:[['⭕','はこべる'],['❌','はこべない']],x:'アリは じぶんの からだより おもい ものも はこべるんだよ。',p:'macro photo of ants working together carrying a large leaf piece across the forest floor'},
+{id:'butterfly',t:'animal',n:'チョウ',s:['チョウは、はじめは いもむしだよ。','はっぱを たくさん たべて、さなぎに なるんだ。','さなぎの なかで、きれいな チョウに かわるよ。'],q:'チョウの あかちゃんは どれかな？',c:[['🐛','いもむし'],['🐟','さかな'],['🐤','ひよこ']],x:'いもむし、さなぎ、チョウの じゅんばんで かわるんだよ。',p:'a swallowtail butterfly emerging from its chrysalis on a twig, with a green caterpillar on a nearby leaf'},
+{id:'frog',t:'animal',n:'カエル',s:['カエルの あかちゃんは、おたまじゃくしだよ。','みずの なかで しっぽを ふって およぐんだ。','あしが はえて、しっぽが なくなると カエルに なるよ。'],q:'カエルの あかちゃんは どれかな？',c:[['🐸','おたまじゃくし'],['🐣','ひよこ'],['🐛','いもむし']],x:'おたまじゃくしが そだって カエルに なるんだよ。',p:'tadpoles swimming in a clear pond next to a small green frog sitting on a lily pad'},
+{id:'lion',t:'animal',n:'ライオン',s:['ライオンは かぞくの むれで くらしているよ。','おとうさんライオンには、ふさふさの たてがみが あるんだ。','「ガオー」という おおきな こえは、とおくまで きこえるよ。'],q:'たてがみが あるのは どれかな？',c:[['🦁','おとうさんライオン'],['🐱','おかあさんライオン'],['🍼','あかちゃんライオン']],x:'たてがみが あるのは、おとうさんライオン だよ。',p:'a male lion with a magnificent golden mane resting on a rock in the savanna with lionesses and cubs nearby'},
+{id:'dolphin',t:'animal',n:'イルカ',s:['イルカは とても かしこい どうぶつだよ。','「キュッキュッ」という おとで、なかまと おはなしするんだ。','クジラと おなじで、せなかの あなで いきを するよ。'],q:'イルカは どうやって おはなしするかな？',c:[['🎵','おと'],['✉️','てがみ'],['📺','テレビ']],x:'イルカは いろいろな おとで、なかまと つたえあうんだよ。',p:'a pod of bottlenose dolphins leaping out of sparkling blue ocean waves together'},
+{id:'shogatsu',t:'season',d:[1,1,1,7],n:'おしょうがつ',s:['おしょうがつは、あたらしい としの はじまりだよ。','おせちりょうりを たべたり、はつもうでに いったりするんだ。','おとしだまを もらえるのも たのしみだね。'],q:'おしょうがつに たべる ごちそうは どれかな？',c:[['🍱','おせち'],['🍰','ケーキ'],['🍧','かきごおり']],x:'おせちには、いい としに なるように という ねがいが こめられているんだよ。',p:'a traditional Japanese New Year osechi box with colorful dishes, kadomatsu decoration and kagami mochi in the background'},
+{id:'setsubun',t:'season',d:[1,28,2,3],n:'せつぶん',s:['せつぶんは、「おにはそと、ふくはうち」と いって まめを まく ひだよ。','わるい ものを おいはらって、いい ことを まねくんだ。','じぶんの としの かずだけ まめを たべるよ。'],q:'せつぶんに まくのは どれかな？',c:[['🫘','まめ'],['🌸','はなびら'],['❄️','ゆき']],x:'いった だいずを まいて、おにを おいはらうんだよ。',p:'Japanese Setsubun scene: a wooden masu box full of roasted soybeans, a red oni demon mask, beans scattered on tatami'},
+{id:'hinamatsuri',t:'season',d:[2,20,3,3],n:'ひなまつり',s:['3がつ3かは、ひなまつりだよ。','おんなのこが げんきに そだつように ねがう ひなんだ。','ひなにんぎょうを かざって、ひしもちや ひなあられを たべるよ。'],q:'ひなまつりに かざるのは どれかな？',c:[['🎎','ひなにんぎょう'],['🎏','こいのぼり'],['🎄','クリスマスツリー']],x:'だんの うえに、おだいりさまと おひなさまを かざるんだよ。',p:'a traditional Japanese hina doll display on red tiered platform with peach blossoms and hishi mochi'},
+{id:'sakura',t:'season',d:[3,20,4,12],n:'さくら',s:['はるに なると、さくらの はなが さくよ。','うすい ピンクいろの はなびらが、ひらひら まうんだ。','さくらの したで おはなみを するのも たのしいね。'],q:'さくらの はなの いろは どれかな？',c:[['🌸','ピンク'],['🔵','あお'],['⚫','くろ']],x:'さくらは、はるを しらせる はな なんだよ。',p:'cherry blossom trees in full bloom along a river in Japan, pink petals drifting in the air, spring sunshine'},
+{id:'kodomonohi',t:'season',d:[4,25,5,5],n:'こどもの ひ',s:['5がつ5かは、こどもの ひだよ。','こどもが げんきに おおきく なるように ねがう ひなんだ。','そらに こいのぼりを あげて、かしわもちを たべるよ。'],q:'こどもの ひに あげるのは どれかな？',c:[['🎏','こいのぼり'],['🎎','ひなにんぎょう'],['🎄','クリスマスツリー']],x:'こいのぼりは、こどもが りっぱに そだつ ねがいの しるし なんだよ。',p:'colorful koinobori carp streamers flying in the wind against a blue sky over a Japanese countryside'},
+{id:'tsuyu',t:'season',d:[6,1,6,30],n:'つゆ',s:['6がつごろは、あめが たくさん ふる「つゆ」だよ。','あめの なかで、あじさいの はなが きれいに さくんだ。','カタツムリも、あめが だいすきだよ。'],q:'つゆに きれいに さく はなは どれかな？',c:[['💠','あじさい'],['🌻','ひまわり'],['🌸','さくら']],x:'あじさいは、あおや むらさきや ピンクの はなが さくんだよ。',p:'blue and purple hydrangea flowers covered in raindrops with a small snail on a leaf, rainy day'},
+{id:'tanabata',t:'season',d:[6,28,7,7],n:'たなばた',s:['7がつ7かは、たなばただよ。','ねがいごとを たんざくに かいて、ささに かざるんだ。','よぞらの あまのがわで、おりひめと ひこぼしが あう ひと いわれているよ。'],q:'ねがいごとを かいて かざるのは どれかな？',c:[['🎋','たんざく'],['🫘','まめ'],['🍱','おせち']],x:'いろいろな いろの たんざくに、ねがいごとを かくんだよ。',p:'a bamboo branch decorated with colorful tanabata paper strips and ornaments under a starry Milky Way night sky'},
+{id:'hanabi',t:'season',d:[7,15,8,25],n:'はなび',s:['なつの よるには、はなびたいかいが あるよ。','くらい そらに、おおきな ひかりの はなが さくんだ。','「ドーン」という おとが、からだに ひびくよ。'],q:'はなびが あがるのは いつかな？',c:[['🌙','よる'],['☀️','あさ'],['🌤️','おひる']],x:'くらい よるの そらだと、はなびが きれいに みえるんだよ。',p:'large colorful fireworks bursting over a river in a Japanese summer night, crowd in yukata silhouettes'},
+{id:'semi',t:'season',d:[7,10,8,31],n:'セミ',s:['なつに なると、セミが「ミーンミーン」と なくよ。','セミの こどもは、なんねんも つちの なかで そだつんだ。','つちから でてきて、からを ぬいで おとなに なるよ。'],q:'セミの こどもが そだつのは どこかな？',c:[['🟫','つちの なか'],['💧','みずの なか'],['☁️','くもの うえ']],x:'セミは ながい あいだ、つちの なかで くらしているんだよ。',p:'a cicada on a tree trunk next to its empty molted shell, bright green summer forest'},
+{id:'otsukimi',t:'season',d:[9,8,9,30],n:'おつきみ',s:['あきの よる、まんまるの おつきさまを ながめるのが おつきみだよ。','おだんごと すすきを かざるんだ。','おつきさまの もようが、うさぎに みえるかな？'],q:'おつきみに かざるのは どれかな？',c:[['🍡','おだんご'],['🍰','ケーキ'],['🫘','まめ']],x:'まるい おだんごを、おつきさまに おそなえ するんだよ。',p:'Japanese otsukimi scene: a full harvest moon over pampas grass with a stack of white tsukimi dango on a wooden stand'},
+{id:'halloween',t:'season',d:[10,20,10,31],n:'ハロウィン',s:['10がつの おわりは、ハロウィンだよ。','かぼちゃを くりぬいて、ランタンを つくるんだ。','かそうを して「トリック・オア・トリート」と いうと、おかしが もらえるよ。'],q:'ハロウィンに かざる やさいは どれかな？',c:[['🎃','かぼちゃ'],['🥕','にんじん'],['🍅','トマト']],x:'かぼちゃの ランタンは「ジャック・オー・ランタン」と いうんだよ。',p:'glowing carved jack-o-lantern pumpkins on a porch at dusk with autumn leaves and candy'},
+{id:'momiji',t:'season',d:[10,26,11,30],n:'もみじ',s:['あきに なると、きの はっぱの いろが かわるよ。','もみじは まっかに、いちょうは きいろに なるんだ。','おちばを ふむと、カサカサ おとが するよ。'],q:'あきの もみじは なにいろかな？',c:[['🍁','あか'],['🔵','あお'],['🟣','むらさき']],x:'さむく なると、はっぱが あかや きいろに かわるんだよ。',p:'vivid red Japanese maple leaves and golden ginkgo trees in an autumn park, sunlight through leaves'},
+{id:'christmas',t:'season',d:[12,10,12,25],n:'クリスマス',s:['12がつ25にちは、クリスマスだよ。','ツリーに キラキラの かざりを つけるんだ。','サンタクロースが、トナカイの そりで プレゼントを はこぶ おはなしが あるよ。'],q:'サンタクロースの そりを ひくのは どれかな？',c:[['🦌','トナカイ'],['🐴','ウマ'],['🐶','イヌ']],x:'トナカイは、さむい くにに すむ シカの なかま なんだよ。',p:'a cozy living room with a decorated Christmas tree, glowing lights and wrapped presents, snow falling outside the window'},
+{id:'toji',t:'season',d:[12,18,12,23],n:'とうじ',s:['とうじは、1ねんで いちばん おひるが みじかい ひだよ。','この ひは、ゆずを いれた おふろに はいるんだ。','かぜを ひかずに げんきで いられるように ねがうよ。'],q:'とうじに おふろに いれるのは どれかな？',c:[['🍋','ゆず'],['🍎','りんご'],['🍓','いちご']],x:'ゆずの おふろは、いい においで からだが ぽかぽか するよ。',p:'many yellow yuzu citrus fruits floating in a steaming Japanese wooden bath'},
+{id:'omisoka',t:'season',d:[12,27,12,31],n:'おおみそか',s:['12がつ31にちは、1ねんの さいごの ひ、おおみそかだよ。','ほそく ながい としこしそばを たべるんだ。','おてらでは「ゴーン」と じょやの かねが なるよ。'],q:'おおみそかに たべるのは どれかな？',c:[['🍜','そば'],['🍧','かきごおり'],['🍰','ケーキ']],x:'ながい そばのように、ながく げんきで いられるように ねがうんだよ。',p:'a bowl of toshikoshi soba noodles with shrimp tempura on a table, a temple bell in snowy night in the background'},
+{id:'yuki',t:'season',d:[12,1,2,20],n:'ゆき',s:['さむい ひには、そらから ゆきが ふるよ。','ゆきは、くもの なかで できる こおりの つぶなんだ。','むしめがねで みると、ほしみたいな きれいな かたちを しているよ。'],q:'ゆきの つぶを むしめがねで みると、どんな かたちかな？',c:[['❄️','ほしみたいな かたち'],['⚪','まんまる'],['⬛','しかく']],x:'ゆきの けっしょうは、ひとつずつ かたちが ちがうんだよ。',p:'macro photograph of a beautiful six-pointed snowflake crystal on dark blue wool, other snowflakes around'},
+{id:'heart',t:'body',n:'しんぞう',s:['むねに てを あててごらん。ドキドキ しているね。','それは しんぞうが うごいている おとだよ。','しんぞうは、ちを からだじゅうに おくっているんだ。'],q:'しんぞうが あるのは どこかな？',c:[['🫀','むね'],['🧠','あたま'],['🦶','あし']],x:'はしると、しんぞうは もっと はやく ドキドキ するよ。',p:'a happy young child placing a hand on their chest feeling their heartbeat after running in a sunny park'},
+{id:'teeth',t:'body',n:'は',s:['こどもの はは、ぜんぶで 20ぽん あるよ。','6さいくらいから、こどもの はが ぬけるんだ。','そのあと、おとなの はが はえてくるよ。'],q:'こどもの はが ぬけたら どうなるかな？',c:[['🦷','おとなの はが はえる'],['🚫','もう はえない'],['🌸','はなが さく']],x:'おとなの はは いっしょう つかうから、はみがきが たいせつだよ。',p:'a smiling young child brushing teeth in a bright bathroom with a colorful toothbrush'},
+{id:'sleep',t:'body',n:'ねむる',s:['ねている あいだに、からだは おおきく なるんだよ。','あたまも、きょう おぼえた ことを せいりしているんだ。','よるは はやく ねようね。'],q:'からだが おおきく なるのは いつかな？',c:[['😴','ねている とき'],['📺','テレビを みている とき'],['🍬','おかしを たべている とき']],x:'ぐっすり ねると、からだも あたまも げんきに なるよ。',p:'a young child sleeping peacefully in a cozy bed with a teddy bear, soft moonlight through the window'},
+{id:'bones',t:'body',n:'ほね',s:['からだの なかには、かたい ほねが あるよ。','ほねが あるから、たったり はしったり できるんだ。','おとなの からだには、200こくらいの ほねが あるよ。'],q:'からだを ささえているのは どれかな？',c:[['🦴','ほね'],['💇','かみのけ'],['💅','つめ']],x:'ほねを つよく するには、ぎゅうにゅうや こざかなが いいよ。',p:'a friendly educational children museum display of a human skeleton model standing next to a curious child'},
+{id:'blink',t:'body',n:'まばたき',s:['めは、ときどき パチパチ まばたきを するよ。','まばたきは、めを きれいに して まもっているんだ。','ゴミが はいらないように、まつげも がんばっているよ。'],q:'めを まもっているのは どれかな？',c:[['👁️','まばたき'],['🤧','くしゃみ'],['🥱','あくび']],x:'まばたきで、めの うえに なみだを ひろげて うるおしているんだよ。',p:'close-up of a child\'s bright eye with long eyelashes, soft natural light'},
+{id:'handwash',t:'body',n:'てあらい',s:['ての ばいきんは、めには みえないよ。','せっけんで あわあわ あらうと、きれいに なるんだ。','そとから かえったら、てを あらおうね。'],q:'てを あらう ときに つかうのは どれかな？',c:[['🧼','せっけん'],['🏖️','すな'],['🧃','ジュース']],x:'ゆびの あいだや つめも、しっかり あらおうね。',p:'a child washing hands with lots of soap bubbles at a sink, water running, bright and clean'},
+{id:'tummy',t:'body',n:'おなか',s:['おなかが すくと、「グー」と なることが あるよ。','おなかの なかが、たべものを まっている あいずなんだ。','たべた ものは、からだを うごかす ちからに なるよ。'],q:'おなかが「グー」と なるのは どんな ときかな？',c:[['🍽️','おなかが すいた とき'],['😴','ねむい とき'],['🥶','さむい とき']],x:'よく かんで たべると、おなかも よろこぶよ。',p:'a happy child sitting at a dining table about to eat a healthy Japanese meal with rice, soup and vegetables'},
+{id:'hair',t:'body',n:'かみのけ',s:['かみのけは、まいにち すこしずつ のびているよ。','1かげつで、1センチくらい のびるんだ。','だから、ときどき きって もらうんだね。'],q:'かみのけは きっても、どうなるかな？',c:[['💇','また のびる'],['🚫','もう のびない'],['🌈','いろが かわる']],x:'かみのけは きっても いたくないし、また のびてくるよ。',p:'a child getting a haircut at a friendly barbershop, hair clippings falling, smiling in the mirror'},
+{id:'sun',t:'space',n:'たいよう',s:['たいようは、じぶんで ひかっている おおきな ほしだよ。','ちきゅうより、ずっと ずっと おおきいんだ。','たいようの おかげで、あたたかくて あかるいよ。'],q:'じぶんで ひかっているのは どれかな？',c:[['☀️','たいよう'],['🌙','つき'],['🌍','ちきゅう']],x:'つきは、たいようの ひかりを はねかえして ひかって みえるんだよ。',p:'the Sun seen from space, glowing bright orange with solar flares, the small blue Earth in the distance'},
+{id:'moon',t:'space',n:'おつきさま',s:['おつきさまは、ひに よって かたちが かわって みえるよ。','まんまるの まんげつ、はんぶんの はんげつ。','ほそい おつきさまは、みかづきと いうんだ。'],q:'ほそい おつきさまの なまえは どれかな？',c:[['🌙','みかづき'],['🌕','まんげつ'],['☀️','たいよう']],x:'おつきさまは、やく 1かげつで かたちが ひとまわり するんだよ。',p:'the phases of the moon from thin crescent to full moon arranged in a row across a starry night sky'},
+{id:'earth',t:'space',n:'ちきゅう',s:['わたしたちが すんでいる ちきゅうは、まあるい ボールの かたちだよ。','うみが たくさん あるから、うちゅうから みると あおいんだ。','ちきゅうは「あおい ほし」と よばれているよ。'],q:'ちきゅうの かたちは どれかな？',c:[['🌍','まる'],['⬛','しかく'],['🔺','さんかく']],x:'ちきゅうの ひょうめんの ほとんどは、うみ なんだよ。',p:'planet Earth seen from space, blue oceans and white clouds, the curve of the globe against black space'},
+{id:'astronaut',t:'space',n:'うちゅうひこうし',s:['うちゅうひこうしは、ロケットに のって うちゅうへ いくよ。','うちゅうでは、からだが ふわふわ うくんだ。','うちゅうステーションで、いろいろな じっけんを しているよ。'],q:'うちゅうでは、からだは どうなるかな？',c:[['🎈','ふわふわ うく'],['🏋️','おもくなる'],['🐜','ちいさくなる']],x:'うちゅうでは、みずも まるい つぶに なって うかぶんだよ。',p:'an astronaut floating weightlessly inside a space station with Earth visible through the window'},
+{id:'stars',t:'space',n:'ほし',s:['よぞらに ひかる ほしは、とおくに ある たいようの なかまだよ。','すごく とおいから、ちいさく みえるんだ。','ほしを つないだ かたちを、せいざと いうよ。'],q:'ほしが ちいさく みえるのは どうしてかな？',c:[['🔭','とおくに あるから'],['🐜','ちいさいから'],['😴','ねむいから']],x:'ほんとうは、たいようより おおきい ほしも あるんだよ。',p:'a breathtaking starry night sky with the Milky Way over a quiet mountain lake'},
+{id:'saturn',t:'space',n:'どせい',s:['どせいには、おおきな わっかが あるよ。','わっかは、こおりや いしの つぶが あつまって できているんだ。','どせいは、ちきゅうより ずっと おおきい ほしだよ。'],q:'わっかが ある ほしは どれかな？',c:[['🪐','どせい'],['🌍','ちきゅう'],['🌙','つき']],x:'わっかは とおくから みると、いっぽんの おびみたいに みえるんだよ。',p:'the planet Saturn with its beautiful wide rings, seen from space with stars in the background'},
+{id:'daynight',t:'space',n:'ひると よる',s:['ちきゅうは、こまのように くるくる まわっているよ。','たいようの ほうを むいている ところは、ひるなんだ。','うらがわに なると、よるに なるよ。'],q:'よるに なるのは どうしてかな？',c:[['🌍','ちきゅうが まわっているから'],['😴','たいようが ねるから'],['🌂','くもが かくすから']],x:'1にちで ちきゅうが ひとまわり するんだよ。',p:'Earth seen from space half lit by the Sun and half in night with city lights twinkling on the dark side'},
+{id:'rocket',t:'space',n:'ロケット',s:['ロケットは、うちゅうへ いく のりものだよ。','おしりから ほのおを ふきだして、そのいきおいで とぶんだ。','「3、2、1、はっしゃ！」'],q:'ロケットが いくのは どこかな？',c:[['🚀','うちゅう'],['🌊','うみの そこ'],['🟫','つちの なか']],x:'ロケットは、ものすごい はやさで そらへ のぼっていくんだよ。',p:'a large rocket launching into a blue sky with a huge plume of fire and smoke'},
+{id:'shinkansen',t:'ride',n:'しんかんせん',s:['しんかんせんは、にほんの とても はやい でんしゃだよ。','はやいのに、あんぜんで じかんも ぴったりなんだ。','はなが ながい かたちを しているね。'],q:'にほんの とても はやい でんしゃは どれかな？',c:[['🚄','しんかんせん'],['🚲','じてんしゃ'],['⛵','ふね']],x:'しんかんせんは、ひこうきに まけないくらい はやいんだよ。',p:'a white Japanese shinkansen bullet train speeding past Mount Fuji under a clear sky'},
+{id:'firetruck',t:'ride',n:'しょうぼうしゃ',s:['しょうぼうしゃは、まっかな くるまだよ。','ながい ホースで みずを かけて、かじを けすんだ。','たかい ところには、はしごを のばして たすけに いくよ。'],q:'しょうぼうしゃの いろは どれかな？',c:[['🔴','あか'],['🔵','あお'],['🟡','きいろ']],x:'あかい いろは、とおくからでも よく めだつんだよ。',p:'a red Japanese fire truck with its ladder extended and firefighters spraying water, bright day'},
+{id:'ambulance',t:'ride',n:'きゅうきゅうしゃ',s:['きゅうきゅうしゃは、「ピーポーピーポー」と はしるよ。','びょうきや けがの ひとを、いそいで はこぶんだ。','きゅうきゅうしゃが きたら、みちを ゆずってね。'],q:'きゅうきゅうしゃが ひとを はこぶのは どこかな？',c:[['🏥','びょういん'],['🛝','こうえん'],['🏪','おみせ']],x:'きゅうきゅうしゃを よぶ でんわは「いちいちきゅうばん」だよ。',p:'a white Japanese ambulance with red lights driving on a city street toward a hospital'},
+{id:'airplane',t:'ride',n:'ひこうき',s:['ひこうきは、おおきな つばさで そらを とぶよ。','たくさんの ひとを のせて、とおくの くにまで いけるんだ。','くもの うえを とぶことも あるよ。'],q:'ひこうきが そらを とぶのに つかうのは どれかな？',c:[['✈️','つばさ'],['🪜','はしご'],['🧯','ホース']],x:'はやく はしると、つばさが ひこうきを もちあげるんだよ。',p:'a large passenger jet airplane flying above fluffy white clouds in a bright blue sky'},
+{id:'bicycle',t:'ride',n:'じてんしゃ',s:['じてんしゃは、ペダルを こいで すすむ のりものだよ。','はじめは ほじょりんで れんしゅうするんだ。','のる ときは、ヘルメットを かぶろうね。'],q:'じてんしゃに のる ときに かぶるのは どれかな？',c:[['⛑️','ヘルメット'],['👺','おめん'],['👑','かんむり']],x:'ヘルメットは、あたまを まもって くれるんだよ。',p:'a happy young child wearing a helmet riding a small bicycle with training wheels in a sunny park'},
+{id:'submarine',t:'ride',n:'せんすいかん',s:['せんすいかんは、うみの なかに もぐれる ふねだよ。','ふかい うみの そこを しらべる せんすいかんも あるんだ。','まどから、ふしぎな さかなが みえるかもね。'],q:'せんすいかんが すすむのは どこかな？',c:[['🌊','うみの なか'],['☁️','そら'],['🛣️','みち']],x:'ふかい うみは まっくらなので、ライトで てらすんだよ。',p:'a yellow research submarine exploring the deep sea with its lights on, colorful fish and coral around'},
+{id:'garbagetruck',t:'ride',n:'ごみしゅうしゅうしゃ',s:['ごみしゅうしゅうしゃは、まちの ごみを あつめる くるまだよ。','うしろの ところで、ごみを ぎゅっと おしこむんだ。','おかげで、まちが きれいに なるよ。'],q:'ごみしゅうしゅうしゃが あつめるのは どれかな？',c:[['🗑️','ごみ'],['🍬','おかし'],['🧸','おもちゃ']],x:'ごみは きまった ひに、わけて だそうね。',p:'a Japanese garbage collection truck with a worker loading bags on a clean residential street in the morning'},
+{id:'excavator',t:'ride',n:'ショベルカー',s:['ショベルカーは、ながい うでの さきに おおきな バケツが ついているよ。','その うでで、つちを ほったり はこんだり するんだ。','こうじの げんばで、ちからもちの かつやく だよ。'],q:'ショベルカーが とくいなのは どれかな？',c:[['🟫','つちを ほる'],['☁️','そらを とぶ'],['🏊','およぐ']],x:'ひとの なんにんぶんもの しごとを、いちどに できるんだよ。',p:'a yellow excavator digging soil at a construction site with its big bucket, blue sky'},
+{id:'banana',t:'food',n:'バナナ',s:['バナナは、はじめは みどりいろだよ。','きいろく なると、あまくて おいしく なるんだ。','くろい てんてんが でてきたら、たべごろの あいずだよ。'],q:'たべごろの バナナは なにいろかな？',c:[['🟡','きいろ'],['🔵','あお'],['🟣','むらさき']],x:'バナナは あたたかい くにで そだつんだよ。',p:'a bunch of ripe yellow bananas with small brown sugar spots next to green unripe bananas on a wooden table'},
+{id:'rice',t:'food',n:'おこめ',s:['まいにち たべる ごはんは、おこめから できるよ。','おこめは、みずを はった たんぼで そだつんだ。','あきに なると、きんいろの いなほが みのるよ。'],q:'おこめが そだつのは どこかな？',c:[['🌾','たんぼ'],['🌊','うみ'],['🏖️','すなはま']],x:'ひとつぶの おこめにも、たくさんの ひとの がんばりが はいっているよ。',p:'golden rice paddy fields in Japan at harvest time with heavy rice ears bowing, mountains behind'},
+{id:'milk',t:'food',n:'ぎゅうにゅう',s:['ぎゅうにゅうは、うしの おっぱいだよ。','チーズや バター、ヨーグルトも、ぎゅうにゅうから つくるんだ。','ほねを つよく してくれるよ。'],q:'チーズは なにから できるかな？',c:[['🥛','ぎゅうにゅう'],['💧','みず'],['🍚','おこめ']],x:'ぎゅうにゅうから、いろいろな たべものが できるんだよ。',p:'a black and white dairy cow in a green pasture, a glass of milk, cheese and butter on a farm table in front'},
+{id:'strawberry',t:'food',n:'いちご',s:['いちごの まわりには、つぶつぶが たくさん あるね。','その つぶつぶの なかには、たねが はいっているんだ。','あかくて あまい いちごは、はるが しゅんだよ。'],q:'いちごの つぶつぶの なかには なにが あるかな？',c:[['🌱','たね'],['💧','みず'],['🍬','あめ']],x:'いちごは、ひとつに 200こくらいの つぶつぶが あるんだよ。',p:'close-up of fresh red strawberries with visible seeds on the surface, some still on the plant with white flowers'},
+{id:'carrot',t:'food',n:'にんじん',s:['にんじんは、つちの なかで そだつよ。','わたしたちが たべている オレンジの ところは、ねっこなんだ。','うえには、ふさふさの はっぱが はえているよ。'],q:'にんじんが そだつのは どこかな？',c:[['🟫','つちの なか'],['🌳','きの えだ'],['💧','みずの なか']],x:'にんじんは、めに いい えいようが たっぷりだよ。',p:'freshly pulled orange carrots with green leafy tops lying on dark garden soil'},
+{id:'egg',t:'food',n:'たまご',s:['スーパーの たまごは、ニワトリが うんだ たまごだよ。','ニワトリは、ほとんど まいにち たまごを うむんだ。','たまごやきも、ゆでたまごも おいしいね。'],q:'わたしたちが よく たべる たまごを うむのは どれかな？',c:[['🐔','ニワトリ'],['🐮','ウシ'],['🐷','ブタ']],x:'ウズラの たまごも、ちいさくて かわいいよ。',p:'a hen in a straw nest on a farm with fresh brown eggs beside her, warm morning light'},
+{id:'bread',t:'food',n:'パン',s:['パンは、こむぎこから つくるよ。','こむぎこは、はたけで そだつ「こむぎ」を こなに したものなんだ。','こねて、ふくらませて、オーブンで やくよ。'],q:'パンは なにから つくるかな？',c:[['🌾','こむぎこ'],['🪨','いし'],['❄️','ゆき']],x:'うどんや クッキーも、こむぎこから できるんだよ。',p:'freshly baked loaves of bread on a bakery table with a bag of flour and golden wheat stalks'},
+{id:'corn',t:'food',n:'とうもろこし',s:['とうもろこしの さきには、ふさふさの ひげが あるよ。','その ひげは、1ぽん1ぽん、つぶに つながっているんだ。','だから、ひげの かずと つぶの かずは おなじだよ。'],q:'とうもろこしの ひげの かずは どれかな？',c:[['🌽','つぶと おなじ'],['1️⃣','1ぽんだけ'],['0️⃣','なし']],x:'ひげは、つぶが そだつのに だいじな ところ なんだよ。',p:'a fresh ear of corn half peeled showing yellow kernels and long silky golden strands of corn silk'},
+{id:'nori',t:'food',n:'のり',s:['おにぎりに まく のりは、うみで そだつよ。','うみの くさ「かいそう」を、うすく ほして つくるんだ。','パリパリで おいしいね。'],q:'のりが そだつのは どこかな？',c:[['🌊','うみ'],['🌾','はたけ'],['⛰️','やま']],x:'わかめや こんぶも、うみで そだつ かいそう だよ。',p:'Japanese rice balls wrapped in nori seaweed on a plate, with seaweed farming nets in a calm bay in the background'},
+{id:'apple',t:'food',n:'りんご',s:['りんごは、きに なる くだものだよ。','はるに しろい はなが さいて、あきに あかい みが なるんだ。','さむい ところで、よく そだつよ。'],q:'りんごが なるのは どこかな？',c:[['🌳','き'],['🟫','つちの なか'],['🌊','うみ']],x:'りんごの はなは、しろくて かわいいんだよ。',p:'an apple orchard in autumn with branches full of shiny red apples, a basket of picked apples below'},
+{id:'france',t:'world',n:'フランス',s:['フランスは、ヨーロッパに ある くにだよ。','パリという まちには、たかい エッフェルとうが あるんだ。','こっきは、あお、しろ、あかの 3しょくだよ。'],q:'フランスの こっきは どれかな？',c:[['🇫🇷','フランス'],['🇯🇵','にほん'],['🇧🇷','ブラジル']],x:'フランスでは、ながい パン「バゲット」を よく たべるよ。',p:'the Eiffel Tower in Paris on a sunny day with the French flag waving and green gardens'},
+{id:'egypt',t:'world',n:'エジプト',s:['エジプトには、おおきな ピラミッドが あるよ。','ピラミッドは、むかしの おうさまの おはか なんだ。','すなの さばくの なかに たっているよ。'],q:'エジプトに ある、おおきな さんかくの たてものは どれかな？',c:[['🔺','ピラミッド'],['🏯','おしろ'],['🗼','タワー']],x:'ピラミッドは、おおきな いしを つみかさねて つくったんだよ。',p:'the great pyramids of Giza in Egypt with camels in the desert under a bright blue sky'},
+{id:'australia',t:'world',n:'オーストラリア',s:['オーストラリアは、カンガルーや コアラが すむ くにだよ。','にほんが ふゆの とき、オーストラリアは なつなんだ。','だから、なつに クリスマスを するよ。'],q:'にほんが ふゆの とき、オーストラリアは どの きせつかな？',c:[['☀️','なつ'],['❄️','ふゆ'],['🌸','はる']],x:'ちきゅうの みなみがわは、きせつが はんたい なんだよ。',p:'a sunny Australian beach scene with Santa hat on a surfboard, kangaroos on grass nearby, summer Christmas'},
+{id:'china',t:'world',n:'ちゅうごく',s:['ちゅうごくは、にほんの となりの おおきな くにだよ。','パンダの ふるさとなんだ。','「ばんりのちょうじょう」という、とても ながい かべが あるよ。'],q:'パンダの ふるさとの くにの こっきは どれかな？',c:[['🇨🇳','ちゅうごく'],['🇫🇷','フランス'],['🇺🇸','アメリカ']],x:'ちゅうごくの「こんにちは」は「ニーハオ」だよ。',p:'the Great Wall of China winding over green mountains on a clear day'},
+{id:'india',t:'world',n:'インド',s:['インドは、ひとが とても おおい くにだよ。','いろいろな スパイスを つかった カレーを よく たべるんだ。','ゾウや トラも すんでいるよ。'],q:'インドで よく たべるのは どれかな？',c:[['🍛','カレー'],['🍣','すし'],['🍕','ピザ']],x:'インドでは、ナンという パンと カレーを たべることも あるよ。',p:'a colorful Indian table with several curries, naan bread and spices in bowls, festive and bright'},
+{id:'italy',t:'world',n:'イタリア',s:['イタリアは、ながぐつの かたちを した くにだよ。','ピザや スパゲッティが うまれた ところなんだ。','ふるい たてものが たくさん のこっているよ。'],q:'イタリアで うまれた たべものは どれかな？',c:[['🍕','ピザ'],['🍣','すし'],['🍜','ラーメン']],x:'イタリアの ピザは、うすくて もちもち なんだよ。',p:'a freshly baked Italian Margherita pizza coming out of a wood-fired oven in a cozy Italian restaurant'},
+{id:'kenya',t:'world',n:'ケニア',s:['ケニアは、アフリカに ある くにだよ。','「サバンナ」という ひろい くさはらが あるんだ。','ライオンや キリンや ゾウが くらしているよ。'],q:'サバンナに すんでいる どうぶつは どれかな？',c:[['🦒','キリン'],['🐧','ペンギン'],['🐻‍❄️','シロクマ']],x:'サバンナは あつくて、あめの すくない きせつが あるんだよ。',p:'the Kenyan savanna at golden hour with giraffes, elephants and zebras near an acacia tree, Mount Kilimanjaro in distance'},
+{id:'hello',t:'world',n:'せかいの あいさつ',s:['せかいには、いろいろな ことばが あるよ。','えいごの「こんにちは」は「ハロー」。','ちゅうごくごでは「ニーハオ」と いうんだ。'],q:'えいごの「こんにちは」は どれかな？',c:[['🇬🇧','ハロー'],['🇨🇳','ニーハオ'],['🇯🇵','こんにちは']],x:'フランスごでは「ボンジュール」と いうよ。',p:'children of different countries waving and smiling together in front of a big colorful world map'},
+{id:'doctor',t:'job',n:'おいしゃさん',s:['おいしゃさんは、びょうきや けがを なおす おしごとだよ。','ちょうしんきで、むねの おとを きくんだ。','こまった ときは、たすけて くれるよ。'],q:'おいしゃさんが はたらく ところは どれかな？',c:[['🏥','びょういん'],['🏫','がっこう'],['🏪','おみせ']],x:'からだの ことで こまったら、おいしゃさんに そうだん しようね。',p:'a kind doctor in a white coat listening to a smiling child\'s chest with a stethoscope in a bright clinic'},
+{id:'firefighter',t:'job',n:'しょうぼうし',s:['しょうぼうしは、かじを けす おしごとだよ。','こまっている ひとを たすけるために、まいにち くんれんしているんだ。','かじの ときは、いちいちきゅうばんに でんわするよ。'],q:'かじの ときに でんわする ばんごうは どれかな？',c:[['🚒','119'],['🚓','110'],['☎️','117']],x:'いちいちきゅうばんは、しょうぼうしゃと きゅうきゅうしゃを よぶ ばんごう だよ。',p:'Japanese firefighters in protective gear standing proudly in front of their red fire engine at a fire station'},
+{id:'police',t:'job',n:'おまわりさん',s:['おまわりさんは、まちの あんぜんを まもる おしごとだよ。','みちあんないも してくれるんだ。','こまった ときは、こうばんに いってみてね。'],q:'おまわりさんを よぶ でんわばんごうは どれかな？',c:[['🚓','110'],['🚒','119'],['☎️','117']],x:'ひゃくとおばんは、けいさつに つながる ばんごう だよ。',p:'a friendly Japanese police officer standing in front of a small koban police box on a neighborhood street'},
+{id:'baker',t:'job',n:'パンやさん',s:['パンやさんは、あさ はやくから はたらいているよ。','みんなが おきる まえに、パンを やいているんだ。','おみせは、いい においで いっぱいだよ。'],q:'パンを やく きかいは どれかな？',c:[['🔥','オーブン'],['🧊','れいぞうこ'],['🫧','せんたくき']],x:'あつい オーブンで やくと、パンが ふっくら するんだよ。',p:'a baker in a white hat pulling a tray of golden fresh bread out of a large oven in an early morning bakery'},
+{id:'farmer',t:'job',n:'のうかの ひと',s:['のうかの ひとは、やさいや おこめを そだてる おしごとだよ。','まいにち、みずを あげたり、くさを とったり するんだ。','わたしたちの ごはんを つくって くれているよ。'],q:'やさいを そだてる ところは どれかな？',c:[['🥬','はたけ'],['🏊','プール'],['🛝','すべりだい']],x:'たべる まえの「いただきます」は、ありがとうの きもち だよ。',p:'a farmer harvesting fresh vegetables like tomatoes and cabbage in a lush green field on a sunny day'},
+{id:'zookeeper',t:'job',n:'しいくいんさん',s:['どうぶつえんの しいくいんさんは、どうぶつの おせわを する おしごとだよ。','ごはんを あげたり、そうじを したりするんだ。','どうぶつが げんきか、まいにち よく みているよ。'],q:'しいくいんさんが おせわするのは どれかな？',c:[['🦒','どうぶつ'],['🚗','くるま'],['💻','パソコン']],x:'どうぶつごとに、たべる ものも ちがうんだよ。',p:'a zookeeper feeding a friendly giraffe with leaves at a zoo, children watching in the background'},
+{id:'carpenter',t:'job',n:'だいくさん',s:['だいくさんは、いえを たてる おしごとだよ。','きを きったり、くぎを うったり するんだ。','いろいろな どうぐを つかいこなすよ。'],q:'だいくさんが くぎを うつ どうぐは どれかな？',c:[['🔨','かなづち'],['🥄','スプーン'],['🖍️','クレヨン']],x:'のこぎりや かんなも、だいくさんの だいじな どうぐ だよ。',p:'a Japanese carpenter building a wooden house frame, holding a hammer, fresh timber and tools around'},
+{id:'pilot',t:'job',n:'パイロット',s:['パイロットは、ひこうきを うんてんする おしごとだよ。','そうじゅうせきには、たくさんの ボタンが あるんだ。','おきゃくさんを、あんぜんに とおくへ はこぶよ。'],q:'パイロットが うんてんするのは どれかな？',c:[['✈️','ひこうき'],['⛵','ふね'],['🚃','でんしゃ']],x:'ふたりの パイロットで、きょうりょくして うんてんするんだよ。',p:'two pilots in uniform in an airplane cockpit with many glowing instruments, clouds visible through the windshield'},
+{id:'rainbow',t:'wonder',n:'にじ',s:['あめが やんで、たいようが でると、にじが みえることが あるよ。','そらに うかぶ、なないろの はしだね。','たいようを せなかに して、そらを さがしてみよう。'],q:'にじが みえやすいのは いつかな？',c:[['🌈','あめの あと'],['🌙','ゆきの よる'],['🌫️','きりの あさ']],x:'たいようの ひかりが、あめの つぶで いろに わかれて にじに なるんだよ。',p:'a vivid full double rainbow over green fields after rain, sunlight breaking through clouds'},
+{id:'thunder',t:'wonder',n:'かみなり',s:['かみなりは、まず ピカッと ひかるよ。','そのあとで、「ゴロゴロ」と おとが きこえるんだ。','ひかりの ほうが、おとより ずっと はやいからだよ。'],q:'さきに とどくのは どっちかな？',c:[['⚡','ひかり'],['🔊','おと']],x:'かみなりが なったら、たてものの なかに はいろうね。',p:'a dramatic lightning bolt striking from dark storm clouds over a distant field at dusk'},
+{id:'magnet',t:'wonder',n:'じしゃく',s:['じしゃくは、てつで できた ものを くっつけるよ。','くぎや クリップが、ぴたっと くっつくんだ。','かみや きは、くっつかないよ。'],q:'じしゃくに くっつくのは どれかな？',c:[['📎','クリップ'],['📄','かみ'],['🪵','き']],x:'れいぞうこの ドアにも、じしゃくが つかわれているよ。',p:'a red horseshoe magnet attracting paper clips and small iron nails on a wooden table'},
+{id:'ice',t:'wonder',n:'こおり',s:['みずを とても つめたく すると、こおりに なるよ。','こおりを あたためると、とけて みずに もどるんだ。','みずを もっと あつく すると、ゆげに なるよ。'],q:'こおりを あたためると どうなるかな？',c:[['💧','みずに なる'],['🪨','いしに なる'],['🍬','あめに なる']],x:'みずは、こおり、みず、ゆげと すがたを かえるんだよ。',p:'ice cubes melting into a puddle of water on a sunny windowsill, droplets glistening'},
+{id:'shadow',t:'wonder',n:'かげ',s:['はれた ひに そとに でると、じぶんの かげが できるよ。','ひかりが からだで さえぎられて、かげが できるんだ。','あさと ゆうがたは、かげが ながく なるよ。'],q:'かげが はっきり できるのは どんな ひかな？',c:[['☀️','はれた ひ'],['🌧️','あめの ひ'],['🌫️','きりの ひ']],x:'たいようが ひくい ときほど、かげは ながく のびるんだよ。',p:'a child playing with their long shadow on a sunny playground in the late afternoon'},
+{id:'sea',t:'wonder',n:'うみの みず',s:['うみの みずは、なめると しょっぱいよ。','しおが とけているからなんだ。','うみの みずから、しおを つくることも できるよ。'],q:'うみの みずの あじは どれかな？',c:[['🧂','しょっぱい'],['🍬','あまい'],['🍋','すっぱい']],x:'かわや いけの みずは、しょっぱくないよ。',p:'clear turquoise ocean waves gently washing onto a white sand beach, salt crystals visible on rocks'},
+{id:'plant',t:'wonder',n:'しょくぶつ',s:['はなや きは、たいようの ひかりと みずで そだつよ。','ねっこから みずを すって、はっぱで ひかりを うけるんだ。','みずやりを わすれずにね。'],q:'しょくぶつが そだつのに ひつような ものは どれかな？',c:[['☀️','ひかりと みず'],['🧃','ジュース'],['📺','テレビ']],x:'はっぱは、ひかりを つかって えいようを つくっているんだよ。',p:'a young green plant sprout growing from soil in sunlight with water droplets on its leaves'},
+{id:'volcano',t:'wonder',n:'かざん',s:['かざんは、ちきゅうの なかから あつい マグマが でてくる やまだよ。','ふじさんも、じつは かざんなんだ。','かざんの ちかくには、おんせんが あることが おおいよ。'],q:'ふじさんは どれかな？',c:[['🌋','かざん'],['🏝️','しま'],['🌊','うみ']],x:'ちきゅうの なかの ねつで、おんせんが あたたまるんだよ。',p:'Mount Fuji with a snowy peak at sunrise, reflected in a calm lake, cherry blossoms in foreground'},
+{id:'echo',t:'wonder',n:'やまびこ',s:['やまで「ヤッホー」と おおきな こえを だしてみよう。','すこし たってから、「ヤッホー」と かえって くるよ。','こえが むこうの やまに はねかえって もどって くるんだ。'],q:'やまびこは どうして きこえるかな？',c:[['⛰️','こえが はねかえるから'],['👻','おばけが いるから'],['📻','ラジオだから']],x:'おとは、かべや やまに あたると はねかえるんだよ。',p:'a child on a mountain top cupping hands around mouth shouting toward distant green mountain ranges'},
+{id:'dinosaur',t:'wonder',n:'きょうりゅう',s:['きょうりゅうは、ずっと ずっと むかしに いた いきものだよ。','ほねの かせきから、どんな すがただったか わかるんだ。','いまの とりは、きょうりゅうの なかまの しそんと いわれているよ。'],q:'きょうりゅうの しそんと いわれる いきものは どれかな？',c:[['🐦','とり'],['🐟','さかな'],['🐜','アリ']],x:'はねが はえた きょうりゅうも、いたんだよ。',p:'a realistic Tyrannosaurus rex and long-necked dinosaurs in a prehistoric jungle landscape with volcanoes'},
+{id:'arigatou',t:'word',n:'ありがとう',s:['なにかを してもらったら、「ありがとう」と いおうね。','いわれた ひとも、いった ひとも、うれしい きもちに なるんだ。','ありがとうは、まほうの ことばだよ。'],q:'なにかを してもらったら、なんと いうかな？',c:[['💐','ありがとう'],['👋','ばいばい'],['😴','おやすみ']],x:'えがおで いうと、もっと つたわるよ。',p:'a young child happily receiving a flower from a smiling grandmother in a sunny garden'},
+{id:'itadakimasu',t:'word',n:'いただきます',s:['ごはんを たべる まえには、「いただきます」と いうよ。','たべものや、つくって くれた ひとへの、ありがとうの きもち なんだ。','たべおわったら「ごちそうさま」だね。'],q:'たべる まえに いうのは どれかな？',c:[['🙏','いただきます'],['😋','ごちそうさま'],['😴','おやすみ']],x:'やさいを そだてた ひとにも、ありがとうを つたえているんだよ。',p:'a Japanese family with a young child putting their hands together saying itadakimasu before a home-cooked meal'},
+{id:'gomennasai',t:'word',n:'ごめんなさい',s:['まちがえて いやな ことを しちゃったら、「ごめんなさい」と いおうね。','すなおに あやまると、また なかよく なれるんだ。','あやまって もらったら、「いいよ」と いえると すてきだね。'],q:'ぶつかって しまったら、なんと いうかな？',c:[['🙇','ごめんなさい'],['🎉','おめでとう'],['🍽️','いただきます']],x:'「ごめんね」「いいよ」で、なかなおり できるよ。',p:'two young children making up after a quarrel, one apologizing and the other smiling, in a kindergarten playroom'},
+{id:'ohayou',t:'word',n:'おはよう',s:['あさ、さいしょに あった ひとには「おはよう」と いおうね。','げんきな あいさつで、1にちが たのしく はじまるよ。','おきたら、カーテンを あけて ひかりを あびよう。'],q:'あさの あいさつは どれかな？',c:[['🌅','おはよう'],['🌙','おやすみ'],['🌆','こんばんは']],x:'ひるは「こんにちは」、よるは「こんばんは」だよ。',p:'a cheerful child opening bedroom curtains to bright morning sunshine, stretching with a smile'},
+{id:'chiri',t:'word',n:'ちりも つもれば やまと なる',s:['「ちりも つもれば やまと なる」という ことばが あるよ。','ちいさな ことでも、まいにち つづけると、おおきく なるという いみなんだ。','まいにちの おべんきょうも、おなじだね。'],q:'すこしずつ まいにち つづけると どうなるかな？',c:[['⛰️','おおきな ちからに なる'],['💨','なくなる'],['🔄','かわらない']],x:'きょうの 1もんも、たいせつな ひとつぶ だよ。',p:'a child stacking colorful building blocks into a tall tower, step by step, warm playroom light'},
+{id:'ittekimasu',t:'word',n:'いってきます',s:['でかける ときは「いってきます」。','かえって きたら「ただいま」と いうよ。','おうちの ひとは「おかえり」と まっているよ。'],q:'おうちに かえって きたら、なんと いうかな？',c:[['🏠','ただいま'],['🚪','いってきます'],['🍽️','いただきます']],x:'あいさつで、おうちの ひとも あんしん するんだよ。',p:'a young child with a small backpack happily returning home, a parent welcoming at the door of a Japanese house'},
+{id:'nanakorobi',t:'word',n:'ななころび やおき',s:['「ななころび やおき」という ことばが あるよ。','なんかい ころんでも、また おきあがる という いみなんだ。','しっぱい しても、また がんばれば だいじょうぶ。'],q:'ころんで しまったら どうするのが いいかな？',c:[['💪','また おきあがる'],['😭','ずっと ないている'],['🙈','もう やらない']],x:'だるまさんは、たおしても おきあがるんだよ。',p:'a red Japanese daruma doll standing upright on a wooden shelf, a child smiling at it'},
+{id:'daijoubu',t:'word',n:'だいじょうぶ？',s:['ともだちが ころんで ないていたら、どうする？','「だいじょうぶ？」と こえを かけて あげよう。','やさしい ことばで、ともだちは ほっと するんだ。'],q:'ともだちが ないていたら、なんと こえを かけるかな？',c:[['🤗','だいじょうぶ？'],['😝','しらないよ'],['🙉','なにも いわない']],x:'やさしい こえかけは、みんなを えがおに するよ。',p:'a kind young child comforting a crying friend who fell down in a playground, offering a hand'},
+{id:'polarbear',t:'animal',n:'シロクマ',s:['シロクマは、こおりの せかい「ほっきょく」に すんでいるよ。','けは しろく みえるけど、はだは くろいんだ。','およぐのも とても じょうずだよ。'],q:'シロクマが すんでいるのは どこかな？',c:[['🧊','ほっきょく'],['🏜️','さばく'],['🌴','あつい しま']],x:'くろい はだで、たいようの あたたかさを あつめているんだよ。',p:'a polar bear walking on sea ice in the Arctic under a pale blue sky'},
+{id:'hedgehog',t:'animal',n:'ハリネズミ',s:['ハリネズミの せなかには、とげとげの はりが いっぱい あるよ。','こわい ときは、くるっと まるく なって みを まもるんだ。','よるに うごいて、むしを たべるよ。'],q:'ハリネズミが こわい ときは どうするかな？',c:[['⚪','まるく なる'],['🦘','ジャンプする'],['🎤','うたう']],x:'まるく なると、はりの ボールみたいに なるんだよ。',p:'a cute hedgehog curled halfway into a spiky ball on green moss with autumn leaves'},
+{id:'tanuki',t:'animal',n:'タヌキ',s:['タヌキは、にほんの やまや まちの ちかくに すんでいるよ。','めの まわりが くろくて、マスクを しているみたいだね。','よるに なると、たべものを さがして あるくんだ。'],q:'タヌキの めの まわりは なにいろかな？',c:[['⚫','くろ'],['⚪','しろ'],['🔴','あか']],x:'タヌキは、イヌの なかま なんだよ。',p:'a Japanese raccoon dog tanuki in a forest at dusk, black mask-like markings around its eyes'},
+{id:'snail',t:'animal',n:'カタツムリ',s:['カタツムリは、せなかに うずまきの からを せおっているよ。','あたまの つのの さきに、めが あるんだ。','じめじめした ばしょが すきだよ。'],q:'カタツムリの めは どこに あるかな？',c:[['📡','つのの さき'],['🐌','からの なか'],['👣','あしの うら']],x:'カタツムリは、からの なかに かくれる ことも できるよ。',p:'a garden snail with a spiral shell crawling on a wet green leaf, eyes on its tentacles visible, rainy day'}
+];
+/* ---- しっているかな？：その日の さいしょ、つかった じかんが 30ぷん・1じかんに なったら、ホームに もどった くぎりで 1つ（1にち 3かいまで）
+   本物らしい絵＋おはなし＋3たくの もんだい。みた ものは「しってる ずかん」に たまる。チケットや スタンプとは かんけい ない ---- */
+const KNOW_T={animal:'きょうの どうぶつ',season:'きょうの きせつ',body:'きょうの からだ',space:'きょうの うちゅう',ride:'きょうの のりもの',food:'きょうの たべもの',world:'きょうの せかい',job:'きょうの おしごと',wonder:'きょうの ふしぎ',word:'きょうの ひとこと'};
+const KNOW_AT=[0,1800,3600];   // その日に つかった じかん（びょう）：さいしょ・30ぷん・1じかん
+const KNOW_SAY={'119':'いちいちきゅう','110':'ひゃくとお','117':'いちいちなな'};
+function knowS(){const k=S.know=S.know||{};if(k.day!==today()){k.day=today();k.n=0;k.act=0;k.today=[]}k.seen=k.seen||{};k.ans=k.ans||{};k.today=k.today||[];return k}
+// つかった じかん：この アプリが みえている じかん＋YouTube の チケットを つかった じかん
+function knowUse(sec){if(sec>0){const k=knowS();k.act=(k.act|0)+Math.min(sec,4*3600)}}
+let knowTick=0;setInterval(()=>{try{if(document.visibilityState==='visible'){knowUse(10);if(++knowTick%6===0)save()}}catch(e){}},10000);
+const knowMd=d=>(d.getMonth()+1)*100+d.getDate();
+function knowInWin(w,md){const a=w[0]*100+w[1],b=w[2]*100+w[3];return a<=b?md>=a&&md<=b:md>=a||md<=b}
+const knowWinLen=w=>{const a=w[0]*31+w[1],b=w[2]*31+w[3];return b>=a?b-a:b+372-a};
+function knowPick(){
+  const k=knowS(),now=Date.now(),md=knowMd(new Date()),DAY=864e5;
+  // きせつの おはなし：その きかんに まだ みていない もの（きかんの みじかい ものから）
+  const sea=KNOW.filter(x=>x.d&&knowInWin(x.d,md)&&!(k.seen[x.id]&&now-k.seen[x.id]<300*DAY)&&!k.today.includes(x.id)).sort((a,b)=>knowWinLen(a.d)-knowWinLen(b.d));
+  if(sea.length)return sea[0];
+  const pool=KNOW.filter(x=>!x.d&&!k.today.includes(x.id));
+  const fresh=pool.filter(x=>!k.seen[x.id]);
+  const cand=fresh.length?fresh:pool.slice().sort((a,b)=>k.seen[a.id]-k.seen[b.id]).slice(0,12);
+  // しばらく でていない テーマから
+  const tl={};KNOW.forEach(x=>{tl[x.t]=Math.max(tl[x.t]||0,k.seen[x.id]||0)});
+  const minT=Math.min(...cand.map(x=>tl[x.t]||0)),top=cand.filter(x=>(tl[x.t]||0)===minT);
+  return top[rnd(top.length)];
+}
+let knowTimer=0,knowTry=0;
+function knowMaybe(retry){
+  clearTimeout(knowTimer);if(!retry)knowTry=0;
+  knowTimer=setTimeout(()=>{
+    if(S.knowOff||$('#v-home').hidden||document.querySelector('.know-ov'))return;
+    const k=knowS();if(k.n>=KNOW_AT.length||(k.act|0)<KNOW_AT[k.n])return;
+    // あいさつ・せつめい・こえの とちゅうなら すこし まつ
+    if(document.querySelector('.hello-ov,.midov')||!$('#card-intro').hidden||!S.cardIntro||spk.busy||spk.q.length){if(++knowTry<40)knowMaybe(true);return}
+    const it=knowPick();if(it)knowOpen(it,true);
+  },retry?3000:2600);
+}
+// こえが ぜんぶ おわったら cb（ながくても 45びょうで すすむ）
+function knowAfter(cb,tok){const t0=Date.now();const f=()=>{if(knowAfter.tok!==tok)return;if((!spk.busy&&!spk.q.length&&Date.now()-t0>500)||Date.now()-t0>45000)cb();else setTimeout(f,250)};setTimeout(f,400)}
+knowAfter.tok=0;
+function knowOpen(it,auto){
+  const k=knowS();
+  if(auto){k.n++;k.seen[it.id]=Date.now();k.today.push(it.id);save()}
+  else if(!k.seen[it.id]){k.seen[it.id]=Date.now();save()}
+  sayCut();
+  const tok=++knowAfter.tok;
+  const ov=document.createElement('div');ov.className='know-ov';
+  ov.innerHTML='<div class="know-top"><span class="know-badge">しっているかな？</span><span class="know-lab"></span><button class="btn ghost know-skip" hidden>あとで</button></div>'+
+    '<div class="know-main"><div class="know-pic"><img alt=""></div><div class="know-txt"><h2></h2><p class="know-s"></p><div class="know-q" hidden></div><div class="know-c" hidden></div><div class="know-x" hidden></div><button class="btn know-end" hidden>おしまい</button></div></div>';
+  const q=s=>ov.querySelector(s);
+  q('.know-lab').textContent=KNOW_T[it.t];q('h2').textContent=it.n;q('img').src=wAsset('know/'+it.id+'.webp');
+  it.s.forEach(t=>{const sp=document.createElement('span');sp.textContent=t;q('.know-s').appendChild(sp)});
+  const ch=shuffle(it.c.map((c,i)=>({e:c[0],w:c[1],ok:i===0})));
+  const close=()=>{knowAfter.tok++;sayCut();ov.remove();renderHome()};
+  q('.know-skip').onclick=close;q('.know-end').onclick=close;
+  setTimeout(()=>{if(ov.isConnected)q('.know-skip').hidden=false},10000);
+  let done=false;
+  ch.forEach(c=>{const b=document.createElement('button');b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=c.e;b.querySelector('span').textContent=c.w;
+    b.onclick=()=>{
+      if(done){say(KNOW_SAY[c.w]||c.w,true);return}
+      done=true;knowAfter.tok++;sayCut();
+      const right=ch.find(x=>x.ok);
+      ov.querySelectorAll('.know-c button').forEach((x,i)=>x.classList.add(ch[i].ok?'ok':'ng'));
+      if(c.ok){chime(2);say('せいかい！ '+it.x,true)}else{say('ざんねん。こたえは、'+(KNOW_SAY[right.w]||right.w)+'。'+it.x,true)}
+      q('.know-x').textContent=(c.ok?'⭕ せいかい！ ':'こたえは「'+right.w+'」。')+it.x;q('.know-x').hidden=false;
+      k.ans[it.id]=c.ok?1:0;if(k.today.includes(it.id)){k.log=(k.log||[]).concat([[Date.now(),it.id,c.ok?1:0]]).slice(-60)}save();
+      setTimeout(()=>{if(ov.isConnected)q('.know-end').hidden=false},1200);
+    };q('.know-c').appendChild(b)});
+  document.body.appendChild(ov);
+  say((S.name?S.name+'、':'')+'しっているかな？');say(KNOW_T[it.t]+'は、'+it.n+'！');it.s.forEach(t=>say(t));
+  knowAfter(()=>{if(!ov.isConnected||done)return;q('.know-q').textContent=it.q;q('.know-q').hidden=false;q('.know-c').hidden=false;
+    say(it.q);ch.forEach(c=>say(KNOW_SAY[c.w]||c.w))},tok);
+}
+// しってる ずかん：みた おはなしが たまっていく。おすと もういちど みられる
+function openKnowBook(){
+  const k=knowS(),list=KNOW.filter(x=>k.seen[x.id]).sort((a,b)=>k.seen[b.id]-k.seen[a.id]);
+  const ov=document.createElement('div');ov.className='know-ov';
+  ov.innerHTML='<div class="know-top"><button class="back">もどる</button><span class="know-badge">しってる ずかん</span><span class="know-lab"></span></div><div class="kz-grid"></div>';
+  ov.querySelector('.know-lab').textContent=list.length+' / '+KNOW.length;
+  ov.querySelector('.back').onclick=()=>{sayCut();ov.remove();renderHome()};
+  const g=ov.querySelector('.kz-grid');
+  if(!list.length){const p=document.createElement('p');p.className='know-s';p.textContent='まだ ないよ。ミッションを していると「しっているかな？」が でてくるよ。';g.appendChild(p)}
+  list.forEach(it=>{const b=document.createElement('button');b.className='kz-it';b.innerHTML='<span class="th"><img alt="" loading="lazy"></span><span class="nm"></span>';
+    b.querySelector('img').src=wAsset('know/'+it.id+'.webp');b.querySelector('.nm').textContent=(k.ans[it.id]?'⭐ ':'')+it.n;
+    b.onclick=()=>{ov.remove();knowOpen(it,false)};g.appendChild(b)});
+  document.body.appendChild(ov);
+  say(list.length?'しってる ずかんだよ。みたい えを おしてね':'まだ ないよ。ミッションを していると、しっているかな？が でてくるよ',true);
+}
+function renderKnowToday(){
+  const el=$('#know-today');if(!el)return;const k=knowS();
+  const t=(k.today||[]).map(id=>{const it=KNOW.find(x=>x.id===id);const a=k.ans[id];return it?it.n+(a===1?'（せいかい）':a===0?'（ちがった）':''):''}).filter(Boolean);
+  el.textContent='きょうの「しっているかな？」：'+(t.length?t.join('、'):'まだ')+'　／　ずかん '+KNOW.filter(x=>k.seen[x.id]).length+'こ';
+  const cb=$('#set-know');if(cb)cb.checked=!S.knowOff;
+}
 
 /* ---- quiz engine (math / howmany / compare) ---- */
 let qKey='',qn=0,cmpEm='🍎';
@@ -4337,7 +4570,7 @@ $('#nurie-file').onchange=importNurie;
 $('#nurie-clear').onclick=function(){armed(this,async()=>{await mClear('nurie');S.nurieIdx=0;save();refreshMedia()})};
 const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo};
 buildMissions();
-$('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-album').onclick=openAlbum;
+$('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');
 refreshMedia();
 /* ---- なかみだけの こうしん（APK を いれなおさない）。本体が かわった ときだけ APK ---- */
