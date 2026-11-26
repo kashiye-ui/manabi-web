@@ -85,6 +85,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 #v-kana.see .kana-box{height:auto;aspect-ratio:1}
 .word{text-align:center;font-size:22px;margin:14px 0}
 .btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+/* ひらがなの ことば（2〜3もじ）。おおきさは JS（kwFit）で px で きめる（タブレットの WebView で aspect-ratio が きかない ことが あるため） */
+#v-kana.word .kana-wrap{display:none}
+.kw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0;min-height:0;align-self:stretch}
+.kw[hidden]{display:none}
+#kw-model{display:block;border-radius:16px;background:color-mix(in srgb,var(--bg) 40%,var(--surface))}
+.kw-box{position:relative;background:var(--surface);border:3px solid var(--line);border-radius:22px}
+.kw-box svg,.kw-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#kw-cv{touch-action:none;cursor:crosshair}
+/* はらぺこの どうぶつ（しばらく あそんで いない ゲーム）と、きょう もう スタンプを もらった ゲーム */
+.mission.hungry .glyph.pet::after{content:'ぺこぺこ';position:absolute;top:-10px;right:-18px;background:#FF8A3D;color:#fff;font-size:12px;font-weight:900;padding:2px 7px;border-radius:10px;line-height:1.4;white-space:nowrap;font-family:var(--font-display,inherit)}
+.mission.hungry .glyph.pet img{animation:pekoW 1.6s ease-in-out infinite}
+@keyframes pekoW{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
+.mission.today{opacity:.7}
 
 /* Math / howmany / compare */
 .q{background:var(--surface);border:3px solid var(--line);border-radius:28px;padding:20px;text-align:center}
@@ -475,6 +488,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
   .kside{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}
   .kside .btns{flex-direction:column;align-items:stretch}
   #v-kana.see .kwrap{grid-template-columns:minmax(0,1fr) minmax(220px,24%)}
+  #v-kana.word .kwrap{grid-template-columns:minmax(0,1fr) minmax(200px,26%)}
   /* abc */
   .awrap{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
   .aside{display:flex;flex-direction:column;gap:10px}
@@ -804,6 +818,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
       <svg id="kana-svg" viewBox="0 0 109 109" aria-hidden="true"></svg>
       <canvas id="trace"></canvas>
     </div></div>
+    <div class="kw" id="kw" hidden><svg id="kw-model" aria-hidden="true"></svg><div class="kw-box" id="kw-box"><svg id="kw-svg" aria-hidden="true"></svg><canvas id="kw-cv"></canvas></div></div>
     <div class="kside"><div class="pic" id="kana-pic"></div>
     <div class="word" id="kana-word"></div>
     <div class="btns">
@@ -1551,10 +1566,13 @@ function petNow(k){
 function petRing(el,f,king){el.style.setProperty('--off',String(100-Math.round(Math.max(0,Math.min(1,f))*100)));el.closest('.glyph,.pet-stage').classList.toggle('king',!!king)}
 function petHouseAdd(a,n,k){S.house=S.house||[];if(!S.house.some(h=>h.a===a&&h.k===k))S.house.push({a,n,k,ts:Date.now()})}
 // ゲームの おわりに：おやつ（がんばった）／ごちそう（できるように なった）を あげて、そだったら おおきく する
-function petFeed(k){
+// しばらく（3にち いじょう）あそんで いない ゲームの どうぶつは「ぺこぺこ」。あそぶと ごちそうで、ひかずで そだつ こは 2にちぶん そだつ
+const PEKO_DAYS=3;
+function petHungry(k){return !!(PETS[k]&&((S.plays||{})[k]|0)>0&&S.last&&S.last[k]&&Date.now()-S.last[k]>=PEKO_DAYS*864e5)}
+function petFeed(k,hungry){
   const list=PETS[k];if(!list)return null;
   S.pet=S.pet||{};S.pdays=S.pdays||{};S.pday=S.pday||{};
-  let newDay=false;if(S.pday[k]!==today()){S.pday[k]=today();S.pdays[k]=(S.pdays[k]|0)+1;newDay=true}
+  let newDay=false;if(S.pday[k]!==today()){S.pday[k]=today();S.pdays[k]=(S.pdays[k]|0)+(hungry&&lvProg(k)===null?2:1);newDay=true}
   const rec=S.pet[k]||{},before=rec.a?{a:rec.a,st:rec.st|0,f:rec.f||0,p:rec.p}:null;
   let hatchNext=false,grad='';
   // ひかずの こ：おうさまの あとの あたらしい ひ → おひっこし して つぎの こ
@@ -1563,11 +1581,11 @@ function petFeed(k){
   if(k==='math'&&before&&before.a!==now.a){petHouseAdd(before.a,PET_NAME(before.a),k);grad=PET_NAME(before.a)}
   const same=before&&before.a===now.a&&!hatchNext;
   const p0=same?(before.p==null?null:before.p):null;
-  const better=now.p!=null?(p0!=null&&now.p>p0+1e-9):newDay;
+  const better=hungry||(now.p!=null?(p0!=null&&now.p>p0+1e-9):newDay);
   const grew=same?now.st>before.st:now.st>0;
   if(now.st>=4)petHouseAdd(now.a,now.n,k);
   S.pet[k]=Object.assign(rec,{a:now.a,st:now.st,f:now.f,p:now.p});
-  return {now,from:same?before:{a:now.a,st:hatchNext?0:Math.max(0,now.st-(grew?1:0)),f:0},better,grew,hatchNext,grad};
+  return {now,from:same?before:{a:now.a,st:hatchNext?0:Math.max(0,now.st-(grew?1:0)),f:0},better,grew,hatchNext,grad,hungry:!!hungry};
 }
 const PET_NAME=a=>{for(const k in PETS)for(const x of PETS[k])if(x[0]===a)return x[1];const s=PET_SPARE.find(x=>x[0]===a);return s?s[1]:''};
 const SNACK=['🍪','🍙','🍎','🥕','🍌','🍇'],FEAST=['🍰','🍓','🍮','🍩','🍨'];
@@ -1578,7 +1596,7 @@ function showPetFeed(r){
   img.className='';img.src=petImg(r.from.a,r.from.st);petRing(rf,r.from.st>=4?1:r.from.f,r.from.st>=4);
   sn.className='snack';fx.innerHTML='';
   sn.textContent=(r.better?FEAST:SNACK)[rnd(r.better?FEAST.length:SNACK.length)];
-  tx.textContent=r.better?'ごちそう！':'おやつ！';
+  tx.textContent=r.hungry?'ぺこぺこ だったね！ ごちそう！':r.better?'ごちそう！':'おやつ！';
   const n=r.now.n,tk=++showPetFeed.tk;
   setTimeout(()=>{if(tk!==showPetFeed.tk)return;sn.classList.add('go')},350);
   setTimeout(()=>{if(tk!==showPetFeed.tk)return;img.classList.add('chomp');
@@ -1588,8 +1606,9 @@ function showPetFeed(r){
     setTimeout(()=>{if(tk!==showPetFeed.tk)return;img.src=petImg(r.now.a,r.now.st);petRing(rf,r.now.st>=4?1:r.now.f,r.now.st>=4)},420);
     tx.textContent=r.now.st===1?n+'が うまれたよ！':r.now.st>=4?n+'が おうさまに なったよ！':n+'が おおきく なったよ！';chime(2)},2500);
   if(r.grad)setTimeout(()=>{if(tk===showPetFeed.tk)tx.textContent=r.grad+'は おうちへ。'+n+'が うまれたよ！'},2600);
-  return r.grad?r.grad+'は おうさまに なって、どうぶつの おうちへ おひっこし。'+n+'が うまれたよ！':r.grew?(r.now.st===1?n+'が うまれたよ！':r.now.st>=4?n+'が おうさまに なったよ！ どうぶつの おうちに いるよ':n+'が おおきく なったよ！')
-    :(r.better?n+'が ごちそうを たべたよ！':n+'が おやつを たべたよ');
+  const pk=r.hungry&&!r.grad?n+'は おなかが ぺこぺこ だったね。':'';
+  return pk+(r.grad?r.grad+'は おうさまに なって、どうぶつの おうちへ おひっこし。'+n+'が うまれたよ！':r.grew?(r.now.st===1?n+'が うまれたよ！':r.now.st>=4?n+'が おうさまに なったよ！ どうぶつの おうちに いるよ':n+'が おおきく なったよ！')
+    :(r.better?n+'が ごちそうを たべたよ！':n+'が おやつを たべたよ'));
 }
 showPetFeed.tk=0;
 // どうぶつの おうち（シールちょうの かわり）
@@ -1649,6 +1668,7 @@ let petSeed=0;
 // まえから あそんで いた ゲーム（だんかい なし）は、あそんだ かいすうで すこし そだった ところから はじめる
 // （きどうの とちゅうでは だんかい表が まだ ないので、さいしょの ホームで よぶ）
 function petInitOnce(){S.pdays=S.pdays||{};if(!S.petInit){for(const k in (S.plays||{}))if(PETS[k]&&k!=='math'&&lvProg(k)===null)S.pdays[k]=Math.min(S.plays[k]|0,3);S.petInit=1;save()}}
+function dayStamped(k){return !!(S.dayStamp&&S.dayStamp.day===today()&&Array.isArray(S.dayStamp.ks)&&S.dayStamp.ks.includes(k))}
 function renderHome(){
   try{petInitOnce()}catch(e){}
   rollover();
@@ -1657,14 +1677,17 @@ function renderHome(){
   const full=S.earned>=S.cap*60;
   const cur=curPicks();
   MISSIONS.forEach(m=>{
-    const el=$('#m-'+m.k),inCard=cardList().some(x=>x.k===m.k);
+    const el=$('#m-'+m.k),inCard=cardList().some(x=>x.k===m.k),dayK=dayStamped(m.k)&&!inCard;
     el.classList.remove('done');el.classList.toggle('stamped',inCard);el.classList.toggle('rec',cur.includes(m.k));
-    el.querySelector('.st').textContent=inCard?'✓ スタンプ':full?'れんしゅう':'スタンプ'+(cur.includes(m.k)?' ⭐':'');
+    el.classList.toggle('today',dayK);el.classList.toggle('hungry',petHungry(m.k));
+    el.querySelector('.st').textContent=inCard?'✓ スタンプ':(full||dayK)?'れんしゅう':'スタンプ'+(cur.includes(m.k)?' ⭐':'');
     try{const pn=petNow(m.k),im=el.querySelector('.glyph.pet img');
       if(pn&&im){if(!S.pet[m.k]){S.pet[m.k]={a:pn.a,st:pn.st,f:pn.f,p:pn.p};petSeed=1;if(pn.st>=4)petHouseAdd(pn.a,pn.n,m.k);if(m.k==='math'&&pn.a==='kuma')petHouseAdd('usagi','うさぎ','math')}const u=petImg(pn.a,pn.st);if(im.getAttribute('src')!==u)im.src=u;petRing(el.querySelector('.rf'),pn.f,pn.st>=4)}}catch(e){}
   });
   if(petSeed){petSeed=0;save()}
-  [...cur,...MISSIONS.map(m=>m.k).filter(k=>!cur.includes(k))].forEach(k=>$('#missions').appendChild($('#m-'+k)));
+  // ならびじゅん：⭐おすすめ → ぺこぺこ → まだ スタンプの ない ゲーム → きょう もう スタンプを もらった ゲーム
+  {const rest=MISSIONS.map(m=>m.k).filter(k=>!cur.includes(k)),rank=k=>petHungry(k)?0:dayStamped(k)?2:1;
+   [...cur,...rest.sort((a,b)=>rank(a)-rank(b))].forEach(k=>$('#missions').appendChild($('#m-'+k)))}
   const dn=MISSIONS.filter(m=>S.done[m.k]).length;
   $('#card3').innerHTML=cardHTML(cardList());
   if(!S.cardIntro&&!introTimer)introTimer=setTimeout(()=>{if(!$('#v-home').hidden&&!S.cardIntro)cardIntro()},1800);
@@ -1758,13 +1781,15 @@ $('#ci-again').onclick=()=>{introTimer=introTimer||1;S.cardIntro=0;save();show('
 // あそびの ゲーム（スタンプは カード 1まいに 1つまで）
 const PLAY_K=['nurie','trace','react','memory'];
 function finish(key,extra){
+  const hungry=petHungry(key);
+  S.dayStamp=(S.dayStamp&&S.dayStamp.day===today()&&Array.isArray(S.dayStamp.ks))?S.dayStamp:{day:today(),ks:[]};
   rec(key,'_clear',1,0,0,0,0);
   const cnt=S.done[key]|0,first=!cnt;
   if(key==='count')S.countBlock=(S.countBlock+1)%10;
   if(key==='nurie')S.nurieIdx=((S.nurieIdx||0)+1)%nurieAll();
   if(key==='abc')S.kidx.abc=((S.kidx.abc||0)+QN)%ABC.length;
   if(key==='eigo')S.kidx.eigo=((S.kidx.eigo||0)+QN)%WORDS.length;
-  if(key==='hira'||key==='kata'||key==='num'){const L=key==='hira'?HIRA:key==='kata'?KATA:NUM;S.kidx[key]=((S.kidx[key]||0)+QN)%L.length}
+  if(key==='hira'||key==='kata'||key==='num'){const L=key==='hira'?HIRA:key==='kata'?KATA:NUM;S.kidx[key]=((S.kidx[key]||0)+(key==='hira'?kSingle:QN))%L.length}
   let msg='もういちど、できたね！',lucky='',stk='';
   S.last=S.last||{};S.last[key]=Date.now();S.plays=S.plays||{};S.plays[key]=(S.plays[key]|0)+1;
   S.done[key]=cnt+1;
@@ -1776,10 +1801,11 @@ function finish(key,extra){
   let card=cardList(),pop=-1,prize=null,cardSay='';
   const room=Math.max(0,S.cap*60-S.earned);
   if(card.some(x=>x.k===key)){msg='れんしゅう できたね！';cardSay='れんしゅう できたね。スタンプは ちがう ゲームで あつめよう';}
+  else if(S.dayStamp.ks.includes(key)){msg='この ゲームの スタンプは、きょうは もう もらったよ';cardSay='この ゲームの スタンプは、きょうは もう もらったよ。ちがう ゲームで あつめよう'}
   else if(PLAY_K.includes(key)&&card.some(x=>PLAY_K.includes(x.k))){msg='あそびの スタンプは 1まいに 1つまで';cardSay='あそびの スタンプは、1まいに ひとつまで。べんきょうの ゲームで あつめよう'}
   else if(room<=0){msg='きょうの チケットは もう いっぱい！';cardSay='きょうの チケットは もう いっぱい'}
   else{
-    const star=curPicks().includes(key);card.push({k:key,star});pop=card.length-1;
+    const star=curPicks().includes(key);card.push({k:key,star});pop=card.length-1;S.dayStamp.ks.push(key);
     if(card.length>=CARD_N){
       const give=Math.min(S.cardMin*60,room);S.sec+=give;S.earned+=give;prize=card.slice();S.card=[];
       msg='スタンプ 3つ！ チケット +'+Math.round(give/60)+'ふん ゲット！';cardSay='スタンプ みっつ！ たからばこ オープン！';
@@ -1789,7 +1815,7 @@ function finish(key,extra){
   {
     // シールちょうは やめて、そだつ どうぶつに した（2026-11-07）
   }
-  let petR=null;try{petR=petFeed(key)}catch(e){}
+  let petR=null;try{petR=petFeed(key,hungry)}catch(e){}
   // ⭐おすすめ3つを ぜんぶ やった日は、かならず ボーナス（1日の上限とは べつ）
   let rb='';
   {const cur=curPicks();if(S.rBonus>0&&!S.picks.bonus&&cur.includes(key)&&cur.every(k=>S.done[k])){S.picks.bonus=true;S.sec+=S.rBonus*60;rb='⭐おすすめ ぜんぶ クリア！ ボーナス +'+S.rBonus+'ふん'}}
@@ -1969,6 +1995,8 @@ function buildModel(ch){
   tr.exp.forEach((e,i)=>{const [x,y]=e.pts[0];m.appendChild(mk('circle',{cx:x,cy:y,r:5,fill:cssv(kCol)}));const t=mk('text',{x,y:y+2.6,'text-anchor':'middle','font-size':7,'font-weight':900,fill:'#fff','font-family':'sans-serif'});t.textContent=i+1;m.appendChild(t)});
 }
 function showKana(){
+  if(kList[kStep]&&kList[kStep].word){showWord(kList[kStep]);return}
+  kw=null;$('#v-kana').classList.remove('word');$('#kw').hidden=true;
   const [c,w]=kList[kStep];
   kCol=ROW[Math.floor(kIdx[kStep]/5)%6];
   $('#kana-word').textContent=c+'　…　'+w;
@@ -1988,7 +2016,11 @@ function showKana(){
 function startKana(type){
   kType=type;const L=type==='hira'?HIRA:type==='kata'?KATA:NUM;
   S.kidx[type]=S.kidx[type]||0;
-  kList=[];kIdx=[];for(let i=0;i<QN;i++){kIdx.push((S.kidx[type]+i)%L.length);kList.push(L[kIdx[i]])}kStep=0;
+  // ひらがなは、1もじに なれてきたら 10もんの うち 3もんを ことば（2〜3もじ）に する
+  const words=type==='hira'&&hwReady()?hwPick(HW_AT.length):[];
+  kList=[];kIdx=[];let j=0;
+  for(let i=0;i<QN;i++){const wi=HW_AT.indexOf(i);if(wi>=0&&words[wi]){kList.push(words[wi]);kIdx.push(rnd(30))}else{kIdx.push((S.kidx[type]+j)%L.length);kList.push(L[kIdx[i]]);j++}}
+  kSingle=j;kStep=0;
   show('kana');showKana();
 }
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
@@ -1996,15 +2028,152 @@ const toU=p=>{const r=cv.getBoundingClientRect();return[p[0]*109/r.width,p[1]*10
 cv.addEventListener('pointerdown',e=>{if(tr.ok)return;trStopAnim();drawing=true;last=pos(e);tr.cur=[toU(last)];cv.setPointerCapture(e.pointerId);ctx.fillStyle=cssv('--on-c');ctx.beginPath();ctx.arc(last[0],last[1],7,0,7);ctx.fill()});
 cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);tr.cur&&tr.cur.push(toU(p));ctx.strokeStyle=cssv('--on-c');ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(!drawing)return;drawing=false;const s=tr.cur;tr.cur=null;if(s)trStroke(s)}));
-$('#kana-clear').onclick=()=>{if(tr.ok)return;trStopAnim();tr.done=[];tr.all=[];trRedraw();trGuide(0)};
-$('#kana-play').onclick=()=>{if(tr.ok)return;qHint();tr.done=[];tr.all=[];trRedraw();tr.anim=true;playStrokes(tr.c,()=>{tr.anim=false;buildSvg(tr.c,tr.lv===4);trGuide(0)})};
-$('#kana-say').onclick=()=>sayKana(kList[kStep][0],kList[kStep][1]);
+$('#kana-clear').onclick=()=>{if(kw){kwBtn('clear');return}if(tr.ok)return;trStopAnim();tr.done=[];tr.all=[];trRedraw();trGuide(0)};
+$('#kana-play').onclick=()=>{if(kw){kwBtn('play');return}if(tr.ok)return;qHint();tr.done=[];tr.all=[];trRedraw();tr.anim=true;playStrokes(tr.c,()=>{tr.anim=false;buildSvg(tr.c,tr.lv===4);trGuide(0)})};
+$('#kana-say').onclick=()=>kw?kwBtn('say'):sayKana(kList[kStep][0],kList[kStep][1]);
 $('#kana-next').onclick=()=>{
+  if(kw){kwBtn('next');return}
   if(tr.ok)return;
   if(tr.lv>=3){trJudgeAll();return}
   say(tr.done.length?'さいごまで なぞってね':'ゆびで なぞってね',true);trGuide(tr.done.length,true);
 };
-window.addEventListener('resize',()=>{if(!$('#v-kana').hidden)sizeCanvas()});
+window.addEventListener('resize',()=>{if($('#v-kana').hidden)return;if(kw){clearTimeout(kwFit.t);kwFit.t=setTimeout(()=>{if(kw&&!$('#v-kana').hidden){kwFit();kwDraw();kwRedraw()}},250)}else sizeCanvas()});
+
+/* ---- ひらがなの ことば（2〜3もじ）：1もじを 8こ いじょう かけるように なったら、10もんの うち 3もんを ことばに する
+   だんかい S.hw.lv：0 ふたもじ なぞる → 1 ふたもじ うつす → 2 みっつの もじ なぞる → 3 みっつの もじ うつす
+   なぞる：うすい じの うえを ひだりの じから 1かくずつ しらべる。うつす：うえの おてほんを みて、「かけた！」で 1もじずつ しらべる
+   まちがえずに 2かい つづけて かけたら つぎの だんかい。3かい いじょう まちがえたら ひとつ もどる ---- */
+const HW={2:[['いぬ','🐶'],['ねこ','🐱'],['かさ','☂️'],['はな','🌷'],['うみ','🌊'],['やま','⛰️'],['ほし','⭐'],['つき','🌙'],['くも','☁️'],['かに','🦀'],['たこ','🐙'],['いか','🦑'],['くま','🐻'],['さる','🐵'],['とり','🐦'],['うし','🐮'],['みみ','👂'],['ふね','⛵'],['くり','🌰'],['なす','🍆'],['もも','🍑'],['あめ','☔']],
+ 3:[['さかな','🐟'],['すいか','🍉'],['めろん','🍈'],['みかん','🍊'],['きのこ','🍄'],['たぬき','🦝'],['きつね','🦊'],['こあら','🐨'],['くるま','🚗'],['さくら','🌸'],['あひる','🦆'],['かえる','🐸'],['いるか','🐬'],['とまと','🍅'],['ひよこ','🐤'],['はさみ','✂️'],['とけい','⏰'],['たいこ','🥁'],['れもん','🍋']]};
+const HW_NAME=['ふたもじ なぞる','ふたもじ うつす','みっつの もじ なぞる','みっつの もじ うつす'],HW_AT=[3,6,9];
+let kw=null,kSingle=QN,kwDrawing=false,kwLast=null;
+const kwCv=$('#kw-cv'),kwCtx=kwCv.getContext('2d'),kwSvg=$('#kw-svg'),kwM=$('#kw-model');
+function hwState(){S.hw=S.hw||{lv:0,ok:0};return S.hw}
+function hwReady(){const t=S.tr||{};return HIRA.filter(x=>t[x[0]]).length>=8}
+// まえに かいた ことの ある もじだけで できた ことばを、しばらく でて いない じゅんに
+function hwPick(k){
+  const n=hwState().lv<2?2:3,t=S.tr||{},seen=S.hwSeen||{};
+  let c=HW[n].filter(([w])=>[...w].every(ch=>t[ch]));if(c.length<k+2)c=HW[n].slice();
+  return c.map(x=>[x,(seen[x[0]]||0)+Math.random()*864e5*2]).sort((a,b)=>a[1]-b[1]).slice(0,k).map(([[w,e]])=>({word:w,pic:e}));
+}
+function kwSample(d){const p=mk('path',{d});kwSvg.appendChild(p);const L=p.getTotalLength(),pts=[];for(let i=0;i<TR_N;i++){const q=p.getPointAtLength(L*i/(TR_N-1));pts.push([q.x,q.y])}p.remove();return {pts,len:L}}
+function kwFit(){
+  if(!kw)return;
+  // なかみを いったん 0に して、つかえる ばしょの おおきさを はかる（まえの おおきさに ひっぱられない ように）
+  const b0=$('#kw-box');b0.style.width=b0.style.height='0px';kwM.style.width=kwM.style.height='0px';
+  const r=$('#kw').getBoundingClientRect(),copy=kw.mode==='copy';
+  const W=Math.max(120,r.width-8),H=r.height>160?r.height-8:Math.min(innerHeight*.5,W);
+  const cell=Math.floor(Math.min(W/kw.n,(H-(copy?10:0))/(copy?1.6:1),300));
+  const b=$('#kw-box');b.style.width=cell*kw.n+'px';b.style.height=cell+'px';
+  const mc=Math.round(cell*.6);kwM.style.display=copy?'block':'none';kwM.style.width=mc*kw.n+'px';kwM.style.height=mc+'px';
+  kwM.setAttribute('viewBox','0 0 '+109*kw.n+' 109');kwSvg.setAttribute('viewBox','0 0 '+109*kw.n+' 109');
+  const d=window.devicePixelRatio||1;kwCv.width=Math.round(cell*kw.n*d);kwCv.height=Math.round(cell*d);kwCtx.setTransform(d,0,0,d,0,0);kw.k=cell/109;
+}
+function kwDraw(){
+  kwSvg.innerHTML='';kwM.innerHTML='';
+  const copy=kw.mode==='copy',cross=()=>mk('path',{d:'M54.5 4V105M4 54.5H105',stroke:cssv('--line'),'stroke-width':1,'stroke-dasharray':'3 4',fill:'none'});
+  const glyph=(c,col)=>{const g=mk('g',{fill:'none',stroke:col,'stroke-width':7,'stroke-linecap':'round','stroke-linejoin':'round'});(STROKES[c]||[]).forEach(d=>g.appendChild(mk('path',{d})));return g};
+  kw.ch.forEach((c,i)=>{
+    const g=mk('g',{transform:'translate('+109*i+' 0)'});g.appendChild(cross());
+    if(i)g.appendChild(mk('path',{d:'M0 0V109',stroke:cssv('--line'),'stroke-width':2.5}));
+    if(!copy)g.appendChild(glyph(c,cssv('--guide')));
+    kwSvg.appendChild(g);
+    if(copy){const m=mk('g',{transform:'translate('+109*i+' 0)'});m.appendChild(cross());const gg=glyph(c,cssv(kCol));gg.setAttribute('opacity','.6');m.appendChild(gg);
+      (kw.exp[i]||[]).forEach((e,j)=>{const [x,y]=e.pts[0];m.appendChild(mk('circle',{cx:x,cy:y,r:5,fill:cssv(kCol)}));const t=mk('text',{x,y:y+2.6,'text-anchor':'middle','font-size':7,'font-weight':900,fill:'#fff','font-family':'sans-serif'});t.textContent=j+1;m.appendChild(t)});
+      kwM.appendChild(m)}
+  });
+  if(kw.ok)kw.ch.forEach((_,i)=>{const g=mk('text',{x:109*i+54.5,y:72,'text-anchor':'middle','font-size':70,class:'trok'});g.textContent='⭕';kwSvg.appendChild(g)});
+}
+const kwLW=()=>Math.max(6,(kw.k||4)*3.6);
+function kwRedraw(){
+  const w=kwCv.width/(window.devicePixelRatio||1),h=kwCv.height/(window.devicePixelRatio||1),k=kw.k||4;kwCtx.clearRect(0,0,w,h);
+  kwCtx.strokeStyle=cssv('--on-c');kwCtx.lineWidth=kwLW();kwCtx.lineCap='round';kwCtx.lineJoin='round';
+  (kw.mode==='copy'?kw.all.map(x=>x.raw):kw.done.flat()).forEach(s=>{kwCtx.beginPath();s.forEach((p,i)=>i?kwCtx.lineTo(p[0]*k,p[1]*k):kwCtx.moveTo(p[0]*k,p[1]*k));if(s.length===1)kwCtx.lineTo(s[0][0]*k+.1,s[0][1]*k);kwCtx.stroke()});
+}
+function showWord(it){
+  const lv=Math.min(hwState().lv,3),mode=lv%2?'copy':'trace';
+  kCol=ROW[kIdx[kStep]%6];
+  const v=$('#v-kana');v.classList.remove('see');v.classList.add('word');$('#kw').hidden=false;
+  $('#kana-word').textContent=it.word;$('#kana-pic').textContent=it.pic;$('#kana-pic').className='pic';
+  $('#kana-step').textContent=(kStep+1)+' / '+QN+'　'+HW_NAME[lv];
+  kw={w:it.word,ch:[...it.word],n:[...it.word].length,mode,lv,exp:[],done:[],all:[],cur:null,box:0,miss:0,ok:false,anim:0,k:4};
+  kwFit();kwDraw();
+  kw.exp=kw.ch.map(c=>(STROKES[c]||[]).map(kwSample));kw.done=kw.ch.map(()=>[]);
+  kwDraw();kwRedraw();
+  (S.hwSeen=S.hwSeen||{})[it.word]=Date.now();
+  qStart('hira',it.word,5+lv);
+  say((kStep>0?praiseText()+' ':'')+it.word+'。'+(mode==='trace'?'ことばを なぞって かこう':'おてほんを みて、ことばを かこう'));
+}
+// まちがえた かくを、ひかる せんで 1.8びょう みせる（うつす ときは おてほんの ほうに）
+function kwFlash(b,j){
+  [kwSvg,kwM].forEach(t=>{const o=t.querySelector('.kwg');if(o)o.remove()});
+  const d=(STROKES[kw.ch[b]]||[])[j];if(!d)return;
+  const tgt=kw.mode==='copy'?kwM:kwSvg,g=mk('g',{class:'kwg',transform:'translate('+109*b+' 0)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'});
+  g.appendChild(mk('path',{d,stroke:kw.mode==='copy'?'#E8505B':cssv(kCol),'stroke-width':9,opacity:.6}));
+  g.appendChild(mk('path',{d,stroke:'#fff','stroke-width':3,'stroke-dasharray':'3 7',class:'trflow'}));
+  const st=kw.exp[b][j].pts[0];g.appendChild(mk('circle',{cx:st[0],cy:st[1],r:6,fill:kw.mode==='copy'?'#E8505B':cssv(kCol),stroke:'#fff','stroke-width':1.5}));
+  tgt.appendChild(g);setTimeout(()=>{if(g.isConnected)g.remove()},1800);
+}
+function kwStroke(raw){
+  if(!kw||kw.ok||!raw.length)return;
+  const mx=raw.reduce((a,p)=>a+p[0],0)/raw.length,bi=Math.max(0,Math.min(kw.n-1,Math.floor(mx/109)));
+  if(kw.mode==='copy'){kw.all.push({b:bi,raw});return}
+  const b=kw.box,j=kw.done[b].length,u=trResample(raw.map(p=>[p[0]-109*b,p[1]])),m=trMatch(u,kw.exp[b][j],2);
+  if(m==='ok'){kw.done[b].push(raw);kwRedraw();if(kw.done[b].length>=kw.exp[b].length){kw.box++;if(kw.box>=kw.n)kwSuccess()}return}
+  qMiss();kw.miss++;comboN=0;kwRedraw();
+  const why=bi!==b?'ひだりの もじから じゅんばんに かこう':m==='dir'?'むきが はんたいだよ':kw.exp[b].some((x,q)=>q!==j&&trMatch(u,x,2)==='ok')?'じゅんばんが ちがうよ':KAKU[j+1]+'は ここから かくよ';
+  say(why,true);kwFlash(b,j);
+}
+function kwJudge(){
+  if(!kw.all.length){say('ゆびで なぞってね',true);return}
+  let bad=-1,bj=0;
+  for(let i=0;i<kw.n&&bad<0;i++){
+    const mine=kw.all.filter(x=>x.b===i).map(x=>trResample(x.raw.map(p=>[p[0]-109*i,p[1]])));
+    if(mine.length!==kw.exp[i].length){bad=i;break}
+    const us=trNorm(mine),E=trNorm(kw.exp[i]);
+    for(let j=0;j<us.length;j++)if(trMatch(us[j],E[j],4)!=='ok'){bad=i;bj=j;break}
+  }
+  if(bad<0){kw.done=kw.ch.map((_,i)=>kw.all.filter(x=>x.b===i).map(x=>x.raw));kwSuccess();return}
+  qMiss();kw.miss++;comboN=0;say(kanaSpeech(kw.ch[bad])+'が ちがうよ',true);kwFlash(bad,bj);
+  setTimeout(()=>{if(!kw||kw.ok)return;kw.all=kw.all.filter(x=>x.b!==bad);kwRedraw()},1400);
+}
+function kwSuccess(){
+  kw.ok=true;chime();
+  const st=hwState();let up='';
+  if(kw.miss===0){st.ok=(st.ok|0)+1;if(st.ok>=2&&st.lv<3){st.lv++;st.ok=0;up=st.lv===2?'レベル アップ！ つぎは みっつの もじの ことばだよ':'レベル アップ！ つぎは おてほんを みて かこうね'}}
+  else{st.ok=0;if(kw.miss>=3&&st.lv>0)st.lv--}
+  save();kwRedraw();kwDraw();
+  say('じょうずに かけたね！ '+kw.w+'。',true);if(up)say(up);combo();
+  const me=kw;
+  setTimeout(()=>{if($('#v-kana').hidden||kw!==me)return;kStep++;if(kStep>=QN)finish(kType);else if(!midBreak(kType,kStep,showKana))showKana()},up?3600:2400);
+}
+function kwStopAnim(){if(!kw)return;kw.anim++;document.querySelectorAll('.kwa').forEach(x=>x.remove())}
+function kwPlay(){
+  kwStopAnim();qHint();const tok=kw.anim,copy=kw.mode==='copy',tgt=copy?kwM:kwSvg;
+  if(copy)kw.all=[];else{kw.done=kw.ch.map(()=>[]);kw.box=0}
+  kwRedraw();
+  const layer=mk('g',{class:'kwa',fill:'none',stroke:copy?'#16263D':cssv(kCol),'stroke-width':copy?5:7,'stroke-linecap':'round','stroke-linejoin':'round'});tgt.appendChild(layer);
+  const seq=[];kw.ch.forEach((c,i)=>(STROKES[c]||[]).forEach(d=>seq.push([i,d])));
+  let q=0;const next=()=>{if(!kw||tok!==kw.anim)return;if(q>=seq.length){setTimeout(()=>{if(kw&&tok===kw.anim)layer.remove()},900);return}
+    const [i,d]=seq[q++],p=mk('path',{d,transform:'translate('+109*i+' 0)'});layer.appendChild(p);
+    const len=p.getTotalLength(),dur=Math.max(300,len*11);p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.getBoundingClientRect();
+    p.style.transition='stroke-dashoffset '+dur+'ms linear';p.style.strokeDashoffset=0;setTimeout(next,dur+180)};
+  next();
+}
+function kwBtn(a){
+  if(a==='say'){say(kw.w,true);return}
+  if(kw.ok)return;
+  if(a==='play'){kwPlay();return}
+  if(a==='clear'){kwStopAnim();if(kw.mode==='copy')kw.all=[];else{kw.done=kw.ch.map(()=>[]);kw.box=0}kwRedraw();return}
+  if(a==='next'){if(kw.mode==='copy'){kwStopAnim();kwJudge();return}
+    say(kw.box||kw.done[0].length?'さいごまで なぞってね':'ゆびで なぞってね',true);kwFlash(Math.min(kw.box,kw.n-1),kw.done[Math.min(kw.box,kw.n-1)].length)}
+}
+const kwPos=e=>{const r=kwCv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const kwU=p=>{const r=kwCv.getBoundingClientRect();return[p[0]*109*kw.n/r.width,p[1]*109/r.height]};
+kwCv.addEventListener('pointerdown',e=>{if(!kw||kw.ok)return;kwStopAnim();kwDrawing=true;kwLast=kwPos(e);kw.cur=[kwU(kwLast)];kwCv.setPointerCapture(e.pointerId);kwCtx.fillStyle=cssv('--on-c');kwCtx.beginPath();kwCtx.arc(kwLast[0],kwLast[1],kwLW()/2,0,7);kwCtx.fill()});
+kwCv.addEventListener('pointermove',e=>{if(!kwDrawing||!kw)return;kwCtx.strokeStyle=cssv('--on-c');kwCtx.lineWidth=kwLW();kwCtx.lineCap='round';kwCtx.lineJoin='round';kwCtx.beginPath();kwCtx.moveTo(kwLast[0],kwLast[1]);
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const ev of (evs.length?evs:[e])){const p=kwPos(ev);kw.cur&&kw.cur.push(kwU(p));kwCtx.lineTo(p[0],p[1]);kwLast=p}kwCtx.stroke()});
+['pointerup','pointercancel'].forEach(t=>kwCv.addEventListener(t,()=>{if(!kwDrawing)return;kwDrawing=false;if(!kw)return;const s=kw.cur;kw.cur=null;if(s)kwStroke(s)}));
 
 /* ---- quiz engine (math / howmany / compare) ---- */
 let qKey='',qn=0,cmpEm='🍎';
