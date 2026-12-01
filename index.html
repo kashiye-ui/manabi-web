@@ -211,6 +211,43 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .kk-ft{font-size:20px}
 .kk-far{font-size:16px;color:var(--muted)}
 #v-kokki{position:relative}
+#v-doubutsu{position:relative}
+.db-q{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px;text-align:center}
+.db-q[hidden],.db-card[hidden],.db-book[hidden],#db-again[hidden],#db-snd[hidden]{display:none}
+.db-q .ask{font-size:28px;font-weight:900;white-space:nowrap;overflow:hidden}
+.db-wrap{display:flex;gap:24px;align-items:center;justify-content:center;flex:1;min-height:0}
+.db-photo{flex:1.5;align-self:stretch;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.db-photo:empty{display:none}
+.db-photo img{max-width:100%;max-height:100%;object-fit:contain;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.db-play{font-size:min(18vh,110px);background:var(--surface);border:4px solid var(--line);border-radius:50%;width:min(30vh,190px);height:min(30vh,190px);flex:none}
+.db-wrap .db-photo:has(.db-play){flex:none}
+.db-wrap .choices{flex:1;grid-template-columns:1fr;margin-top:0;max-width:380px}
+.db-wrap .choice{min-height:min(15vh,84px);font-size:min(7vh,36px)}
+.db-wrap .choice.db-enbtn{font-family:system-ui,sans-serif;font-weight:800;text-transform:lowercase}
+.db-wrap .choices.pics{grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:none;flex:3}
+.choice.db-pic{background:var(--surface);border:4px solid var(--line);padding:6px;height:min(52vh,330px);display:flex;align-items:center;justify-content:center}
+.choice.db-pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:14px;pointer-events:none}
+.choice.db-pic.good{background:var(--good);border-color:var(--good)}
+.db-card{display:flex;flex-direction:column;flex:1;min-height:0;gap:8px}
+.db-card>img{flex:1;min-height:0;width:100%;object-fit:contain}
+.db-cinfo{display:flex;align-items:center;gap:14px;flex:none}
+.db-nmw{flex:1;min-width:0;white-space:nowrap;overflow:hidden}
+.db-nm{font-family:var(--font-display);font-size:38px}
+.db-en{font-size:28px;color:var(--muted);margin-left:14px;font-family:system-ui,sans-serif;font-weight:800}
+.db-ft{flex:none;font-size:24px;font-weight:700;white-space:nowrap;overflow:hidden;text-align:center}
+.db-book{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,30,20,.6);border-radius:20px}
+.db-bbox{background:#2E6B3F;color:#fff;border-radius:22px;padding:14px;width:min(96%,980px);max-height:96%;display:flex;flex-direction:column;gap:10px;border:4px solid #C9A646}
+.db-bh{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-display);font-size:26px;color:#F5D77A}
+.db-bgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.db-bgrid button{background:#FFFBEA;color:#16263D;border-radius:14px;padding:5px;font-size:16px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px;height:min(28vh,170px);overflow:hidden}
+.db-bgrid button img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:10px}
+.db-bgrid button.no{background:rgba(255,255,255,.15);color:rgba(255,255,255,.65);justify-content:center}
+.db-bgrid button.no b{font-size:48px}
+.db-bnav{display:flex;justify-content:center;align-items:center;gap:18px;font-weight:900}
+.fbox.zk-cred{max-width:min(96vw,900px);max-height:92vh;text-align:left;align-items:stretch;background:#fff;color:#16263D;padding:16px 18px;border-radius:18px;box-shadow:0 10px 30px rgba(22,38,61,.35)}
+.zk-cred h3{margin:0;font-size:20px}
+.zk-cred .zk-list{overflow:auto;max-height:60vh;font-size:13px;line-height:1.5}
+.zk-row{border-bottom:1px solid var(--line);padding:4px 0;word-break:break-all}
 .kk-pass{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,20,40,.6);border-radius:20px}
 .kk-pass[hidden]{display:none}
 .kk-pbox{background:#1E4E8C;color:#fff;border-radius:22px;padding:16px;width:min(96%,900px);max-height:92%;overflow:auto;display:flex;flex-direction:column;gap:12px;border:4px solid #C9A646}
@@ -908,6 +945,22 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
     </div>
   </section>
 
+  <!-- DOUBUTSU（どうぶつクイズ） -->
+  <section id="v-doubutsu" hidden>
+    <div class="top"><button class="back" data-home>もどる</button><button class="pill" id="db-bookbtn">📗 ずかん</button><span class="pill" id="db-step"></span></div>
+    <div class="db-q" id="db-q">
+      <div class="ask" id="db-ask"></div>
+      <div class="db-wrap"><div class="db-photo" id="db-photo"></div><div class="choices" id="db-choices"></div></div>
+      <div class="btns"><button class="btn ghost" id="db-again">🔊 もういちど きく</button></div>
+    </div>
+    <div class="db-card" id="db-card" hidden>
+      <img id="db-cimg" alt="">
+      <div class="db-cinfo"><div class="db-nmw"><span class="db-nm" id="db-nm"></span><span class="db-en" id="db-en"></span></div><button class="btn ghost" id="db-snd">🔊 なきごえ</button><span class="kk-stamp" id="db-new" hidden></span><button class="btn" id="db-next">つぎへ</button></div>
+      <div class="db-ft" id="db-ft"></div>
+    </div>
+    <div class="db-book" id="db-book" hidden><div class="db-bbox"><div class="db-bh"><span>📗 <span id="db-bt"></span></span><button class="btn" id="db-bclose">とじる</button></div><div class="db-bgrid" id="db-bgrid"></div><div class="db-bnav"><button class="btn ghost" id="db-prev">◀ まえ</button><span id="db-pg"></span><button class="btn ghost" id="db-nextp">つぎ ▶</button></div></div></div>
+  </section>
+
   <!-- KIMARI（きまりを みつけよう） -->
   <section id="v-kimari" hidden>
     <div class="top"><button class="back" data-home>もどる</button><span class="pill" id="km-step"></span></div>
@@ -1140,11 +1193,13 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
         <button class="btn ghost" data-arm="zero">チケットを0にする</button>
         <button class="btn ghost" data-arm="today">今日のクリアを消す</button>
         <button class="btn ghost" data-arm="prog">進み具合を最初から</button>
+        <button class="btn ghost" id="sys-credits">しりょうのクレジット</button>
         <p id="voice-credit" style="font-size:12px;opacity:.7;margin:8px 0">読み上げの声：VOICEVOX:四国めたん（v15）</p>
         <button class="btn ghost" id="sys-settings" hidden>タブレットの設定を開く</button>
         <button class="btn ghost" id="sys-acc" hidden>見守り機能（ユーザー補助）を開く</button>
         <button class="btn ghost" id="sys-store" hidden>Playストアを開く</button>
-        <button class="btn ghost" id="sys-update" hidden>アプリを更新（ブラウザ）</button>
+        <button class="btn ghost" id="sys-update" hidden>アプリを更新</button>
+        <div id="upd-box" class="small" hidden style="margin:4px 0 8px;line-height:1.6"><div id="upd-msg"></div><button class="btn" id="upd-go" hidden>新しい版を入れる</button> <button class="btn ghost" id="upd-web" hidden>ブラウザで更新</button></div>
         <button class="btn ghost" id="sys-voice" hidden>読み上げの声を入れる</button>
         <button class="btn ghost" id="sys-clearerr" hidden>エラー記録を消す</button>
         <button class="btn ghost" id="sys-ads" hidden>広告の記録</button>
@@ -1163,6 +1218,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
 <script src="voice/family.js"></script>
 <script>/* かぞくの こえ（なまえ入り）は APK だけに ある family.js から たす */(function(){const m=window.VOICE_MANIFEST,f=window.VOICE_FAMILY;if(m&&f){m.clips=Object.assign({},m.clips||{},f.clips||{});m.sentences=Object.assign({},m.sentences||{},f.sentences||{});if(f.name)m.name=f.name;if(f.nameClip)m.nameClip=f.nameClip}})()</script>
 <script src="sozai/sozai.js"></script>
+<script src="zukan/animals.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const HIRA=[["あ","あめ","☔"],["い","いぬ","🐶"],["う","うさぎ","🐰"],["え","えんぴつ","✏️"],["お","おにぎり","🍙"],["か","かめ","🐢"],["き","きつね","🦊"],["く","くるま","🚗"],["け","けむし","🐛"],["こ","こあら","🐨"],["さ","さかな","🐟"],["し","しまうま","🦓"],["す","すいか","🍉"],["せ","せっけん","🧼"],["そ","そら","🌤️"],["た","たこ","🐙"],["ち","ちょうちょ","🦋"],["つ","つき","🌙"],["て","てがみ","✉️"],["と","とり","🐦"],["な","なす","🍆"],["に","にんじん","🥕"],["ぬ","ぬいぐるみ","🧸"],["ね","ねこ","🐱"],["の","のりもの","🚌"],["は","はな","🌸"],["ひ","ひこうき","✈️"],["ふ","ふうせん","🎈"],["へ","へび","🐍"],["ほ","ほし","⭐"],["ま","まめ","🫘"],["み","みかん","🍊"],["む","むし","🪲"],["め","めがね","👓"],["も","もも","🍑"],["や","やま","⛰️"],["ゆ","ゆき","⛄"],["よ","よる","🌃"],["ら","らくだ","🐫"],["り","りんご","🍎"],["る","るびー","💎"],["れ","れもん","🍋"],["ろ","ろうそく","🕯️"],["わ","わに","🐊"],["を","ほんを　よむ","📖"],["ん","ぱん","🍞"]];
@@ -1177,6 +1233,7 @@ const MISSIONS=[
   {k:'tokei',n:'とけい',g:'🕐',c:'--c5'},
   {k:'kimari',n:'きまりを みつけよう',g:'🧩',c:'--c6'},
   {k:'kokki',n:'こっき',g:'🌏',c:'--c4'},
+  {k:'doubutsu',n:'どうぶつクイズ',g:'🦁',c:'--c3'},
   {k:'robot',n:'ロボットを うごかそう',g:'🤖',c:'--c2'},
   {k:'howmany',n:'いくつ かな',g:'🔍',c:'--c6'},
   {k:'compare',n:'どっちが おおきい',g:'🐘',c:'--c3'},
@@ -1515,7 +1572,7 @@ function show(v){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){leaveTV();show('home')}});
 let _flash=false;
-const RULES={count:'すうじを 1から じゅんばんに おしてね',hira:'おてほんを みながら、ゆびで なぞってね',kata:'おてほんを みながら、ゆびで なぞってね',num:'おてほんを みながら、ゆびで なぞってね',math:'くだものや しきで、たしざん ひきざんを しよう',shop:'おみせで かいものを して、かずを かぞえよう',kotoba:'ばらばらの もじを ならべて、ことばを つくろう',nakama:'なかまはずれや、はんたいの ことばを みつけよう',migi:'みぎと ひだり、ようびや きせつを おぼえよう',imi:'ゆびで タッチして、かぞえてね',tokei:'とけいを よんだり、はりを うごかしたり してね',kokki:'はたを みて、どこの くにか あててね',kimari:'ならびの きまりを みつけて、はいる ものを えらんでね',robot:'やじるしを ならべて、ロボットを ゴールまで うごかしてね',howmany:'いくつ あるか かぞえて、こたえを おしてね',compare:'おおきい ほうを おしてね',memory:'おなじ カードを 2まい さがしてね',nurie:'すきな いろを えらんで、ぬってね',trace:'えの せんを ゆびで なぞってね',react:'でてきた まるを はやく タッチしてね',abc:'もじと おとを きいて、つぎへ を おしてね',eigo:'えいごを きいて、えを えらんでね'};
+const RULES={count:'すうじを 1から じゅんばんに おしてね',hira:'おてほんを みながら、ゆびで なぞってね',kata:'おてほんを みながら、ゆびで なぞってね',num:'おてほんを みながら、ゆびで なぞってね',math:'くだものや しきで、たしざん ひきざんを しよう',shop:'おみせで かいものを して、かずを かぞえよう',kotoba:'ばらばらの もじを ならべて、ことばを つくろう',nakama:'なかまはずれや、はんたいの ことばを みつけよう',migi:'みぎと ひだり、ようびや きせつを おぼえよう',imi:'ゆびで タッチして、かぞえてね',tokei:'とけいを よんだり、はりを うごかしたり してね',kokki:'はたを みて、どこの くにか あててね',doubutsu:'しゃしんや なきごえで、どうぶつを あててね',kimari:'ならびの きまりを みつけて、はいる ものを えらんでね',robot:'やじるしを ならべて、ロボットを ゴールまで うごかしてね',howmany:'いくつ あるか かぞえて、こたえを おしてね',compare:'おおきい ほうを おしてね',memory:'おなじ カードを 2まい さがしてね',nurie:'すきな いろを えらんで、ぬってね',trace:'えの せんを ゆびで なぞってね',react:'でてきた まるを はやく タッチしてね',abc:'もじと おとを きいて、つぎへ を おしてね',eigo:'えいごを きいて、えを えらんでね'};
 async function flashPhoto(key,go){
   if(_flash)return;_flash=true;
   let u='',rev=false;
@@ -1542,7 +1599,7 @@ async function flashPhoto(key,go){
 /* ---- そだつ どうぶつ：ゲームごとに 1ぴき。そのゲームの だんかいが あがると そだつ（てきとうに やっても そだたない）。
    だんかいの ない ゲームは、あそんだ ひかずで ゆっくり そだつ ---- */
 const PETS={howmany:[['neko','ねこ']],compare:[['zou','ぞう']],math:[['usagi','うさぎ',0,14],['kuma','くま',14,23]],shop:[['buta','こぶた']],
-  tokei:[['fukurou','ふくろう']],kimari:[['kitsune','きつね']],robot:[['pengin','ペンギン']],kokki:[['panda','パンダ']],kotoba:[['risu','りす']],
+  tokei:[['fukurou','ふくろう']],kimari:[['kitsune','きつね']],robot:[['pengin','ペンギン']],kokki:[['panda','パンダ']],doubutsu:[['shirokuma','しろくま']],kotoba:[['risu','りす']],
   nakama:[['hitsuji','ひつじ']],migi:[['ahiru','あひる']],eigo:[['lion','ライオン']],hira:[['hiyoko','ひよこ']],kata:[['shiba','しばいぬ']],
   num:[['koala','コアラ']],count:[['harinezumi','はりねずみ']],abc:[['saru','おさる']],memory:[['hamster','ハムスター']],react:[['iruka','いるか']],
   nurie:[['pony','ポニー']],trace:[['alpaca','アルパカ']]};
@@ -1558,6 +1615,7 @@ function lvProg(k){
     case 'nakama':return g(L.nakama,NK_L.length);
     case 'migi':return g(L.migi,MG_L.length);
     case 'eigo':return g(L.eigo,EIGO_L.length);
+    case 'doubutsu':return g(L.doubutsu,DB_L.length);
     case 'shop':return g(S.shop,SHOP.length);
     case 'tokei':{const T=S.tokei;return T?Math.min(1,((T.lv-1)+Math.min(T.wins|0,CLK_WIN)/CLK_WIN)/3):0}
     case 'kimari':{const K=S.kimari;return K?Math.min(1,((K.lv-1)+Math.min(K.pt|0,2)/2)/6):0}
@@ -1679,7 +1737,7 @@ function buildMissions(){
   });
 }
 /* きょうの おすすめ：もじ・かず・あそび から 1つずつ。しばらく やっていないもの、あまり やっていないものが でやすい */
-const PICK_GROUPS=[['hira','kata','num','kotoba','abc','eigo'],['count','math','shop','tokei','migi','kimari','howmany','compare'],['memory','nakama','nurie','trace','react','kokki','robot']];
+const PICK_GROUPS=[['hira','kata','num','kotoba','abc','eigo'],['count','math','shop','tokei','migi','kimari','howmany','compare'],['memory','nakama','nurie','trace','react','kokki','robot','doubutsu']];
 function pickScore(k){
   const t=S.last&&S.last[k],days=t?Math.min(14,(Date.now()-t)/864e5):14;
   return days*10-Math.min(10,(S.plays&&S.plays[k])|0)+Math.random()*12;
@@ -2876,6 +2934,145 @@ function nextKokki(){
 $('#kk-hint').onclick=()=>{qHint();if(kk.ans)say('ヒント。'+kk.ans[5],true)};
 $('#kk-next').onclick=()=>{kk.n++;nextKokki()};
 
+/* ---- doubutsu どうぶつクイズ：しゃしんや なきごえで どうぶつを あてる。せいかいすると ずかんに たまる。
+   だんかい：なまえ（2つ→3つ）→ えいごを きく → なきごえ → にている どうぶつ → なかま → すむところ → たべもの → どっちが どっち → えいごの なまえ → ちしき。
+   でてくる どうぶつは、あそぶたびに 2ひきずつ ふえる（tier の じゅん）。データは zukan/animals.js（もとは zukan_src.json） ---- */
+const DB_L=['なまえ（2つから）','なまえ（3つから）','えいごを きいて えらぶ','なきごえ あて','なまえ（4つ・にている どうぶつ）','なかまわけ','どこに すんでいる？','なにを たべる？','どっちが どっち','えいごの なまえを えらぶ','どうぶつ ちしき'];
+const ZK=window.ZUKAN||{animals:[],extra:[],pairs:[],trivia:[]};
+const ZA=ZK.animals.filter(a=>a.photo).sort((a,b)=>(a.tier|0)-(b.tier|0));
+const zById=id=>ZK.animals.find(a=>a.id===id)||ZK.extra.find(a=>a.id===id);
+const zImg=a=>wAsset('zukan/'+a.photo);
+const DB_G={tori:['とり','とりは はねが あって、たまごを うむよ'],kemono:['けもの','けものは けが はえていて、おちちで こどもを そだてるよ'],hachu:['はちゅうるい','はちゅうるいは うろこが あって、たまごを うむよ'],ryosei:['りょうせいるい','りょうせいるいは、こどもの ときは みずの なかで くらすよ']};
+const DB_H={machi:'まちや いえの ちかく',savanna:'サバンナ',mori:'もりや ジャングル',mizu:'みずの なかや みずべ',samui:'さむい こおりの うえ'};
+const DB_F={niku:['おにくや さかなを たべるのは どれ？','おにくや さかなを たべるよ'],kusa:['くさや はっぱ、たねを たべるのは どれ？','くさや はっぱ、たねを たべるよ']};
+const dbPoolN=()=>Math.min(ZA.length,6+2*((S.db&&S.db.wins)|0));
+let db={lv:0,n:0,pool:[],used:new Set(),q:null};
+// こえの あとに 1ぱく おいて なきごえを ながす（よみあげの じゅんばんまちに のせる）
+function dbCry(a,now){if(!a||!a.sound)return;spkEnqueue({plan:[{f:'zukan/'+a.sound,gap:0}],text:null,t:Date.now()},now)}
+const dbEn=a=>say(AIV()?a.en+'.':a.en,false);
+// 1ぎょうに おさまるように もじを ちいさく する
+function fitLine(el,max){el.style.fontSize=max+'px';let s=max;while(el.scrollWidth>el.clientWidth+1&&s>12){s-=2;el.style.fontSize=s+'px'}}
+function startDoubutsu(){
+  comboN=0;sessMiss=0;S.db=S.db||{wins:0};S.zukan=S.zukan||{};
+  const lv=lvGet('doubutsu',DB_L.length);
+  db={lv,n:0,pool:ZA.slice(0,dbPoolN()),used:new Set(),q:null};
+  $('#db-book').hidden=true;show('doubutsu');nextDoubutsu();
+}
+// まだ でていない どうぶつを えらぶ（cond に あう ものから）
+function dbPick(list){
+  let L=list.filter(a=>!db.used.has(a.id));if(!L.length)L=list;
+  const a=L[rnd(L.length)];db.used.add(a.id);return a;
+}
+const dbFill=(ok,cands,k)=>shuffle([ok,...shuffle(cands.filter(x=>x!==ok)).slice(0,k-1)]);
+// その だんかいの もんだいを つくる。つくれない ときは null（ひとつ まえの だんかいに する）
+function dbMake(lv){
+  const P=db.pool.length>=4?db.pool:ZA,ALL=ZA;
+  switch(lv){
+    case 0:case 1:{const a=dbPick(P);return {a,mode:'name',ask:'この どうぶつは なにかな？',voice:'この どうぶつは なにかな',opts:dbFill(a,P,lv+2)}}
+    case 2:{const a=dbPick(P);return {a,mode:'enpic',ask:'えいごを きいて、どうぶつを えらんでね',voice:'えいごを きいて、どうぶつを えらんでね',opts:dbFill(a,P,3)}}
+    case 3:{const L=ALL.filter(x=>x.sound),PL=P.filter(x=>x.sound);const src=PL.length>=3?PL:L;if(src.length<3)return null;const a=dbPick(src);return {a,mode:'cry',ask:'なきごえを きいて、どうぶつを えらんでね',voice:'なきごえを きいて、どうぶつを えらんでね',opts:dbFill(a,src,3)}}
+    case 4:{const a=dbPick(P.length>=6?P:ALL),same=ALL.filter(x=>x!==a&&x.g===a.g),oth=ALL.filter(x=>x!==a&&x.g!==a.g);
+      const d=shuffle(same).slice(0,3);while(d.length<3&&oth.length)d.push(oth.splice(rnd(oth.length),1)[0]);
+      return {a,mode:'name',ask:'この どうぶつは なにかな？',voice:'この どうぶつは なにかな',opts:shuffle([a,...d])}}
+    case 5:{const a=dbPick(ALL),ng=ALL.filter(x=>x.g!==a.g),G=DB_G[a.g];return {a,mode:'pic',ask:G[0]+'の なかまは どれ？',voice:G[0]+'の なかまは どれ',why:G[1],opts:dbFill(a,[a,...ng],3)}}
+    case 6:{const a=dbPick(ALL),ng=ALL.filter(x=>x.h!==a.h),H=DB_H[a.h];return {a,mode:'pic',ask:H+'に すんでいるのは どれ？',voice:H+'に すんでいるのは どれ',why:a.ja+'は '+H+'に すんでいるよ',opts:dbFill(a,[a,...ng],3)}}
+    case 7:{const L=ALL.filter(x=>DB_F[x.f]);const a=dbPick(L),ng=L.filter(x=>x.f!==a.f),F=DB_F[a.f];return {a,mode:'pic',ask:F[0],voice:F[0],why:a.ja+'は '+F[1],opts:dbFill(a,[a,...ng],3)}}
+    case 8:{const p=ZK.pairs[rnd(ZK.pairs.length)],A=zById(p.a),B=zById(p.b);if(!A||!B||!A.photo||!B.photo)return null;const rev=rnd(2)===1;
+      return {a:rev?B:A,mode:'pic',ask:rev?p.qb:p.qa,voice:rev?p.qb:p.qa,why:p.why,opts:shuffle([A,B]),item:p.a+'/'+p.b+(rev?'#b':'')}}
+    case 9:{const a=dbPick(P),d=shuffle(ALL.filter(x=>x!==a&&x.en!==a.en)).slice(0,2);return {a,mode:'enname',ask:'えいごで なんて いうかな？',voice:a.ja+'は えいごで なんて いうかな',opts:shuffle([a,...d])}}
+    case 10:{const t=ZK.trivia[rnd(ZK.trivia.length)],a=zById(t.ok),ng=t.ng.map(zById).filter(x=>x&&x.photo);if(!a||!a.photo)return null;
+      return {a,mode:'pic',ask:t.q,voice:t.q,why:t.why,opts:shuffle([a,...shuffle(ng).slice(0,2)]),item:'?'+t.ok}}
+  }
+  return null;
+}
+function nextDoubutsu(){
+  if(db.n>=QN){
+    S.db.wins=(S.db.wins|0)+1;const nw=dbPoolN()>db.pool.length;
+    const m=lvEnd('doubutsu',DB_L);finish('doubutsu',[m,nw?'あたらしい どうぶつが ふえたよ！':''].filter(Boolean).join('　'));return}
+  if(midBreak('doubutsu',db.n,nextDoubutsu))return;
+  let el=qLvAt(db.lv,db.n,DB_L.length),q=null;
+  for(let l=el;l>=0&&!q;l--){q=dbMake(l);if(q)el=l}
+  db.q=q;const a=q.a;
+  qStart('doubutsu',q.item||a.id,el+1);qChal(db.lv,el);
+  $('#db-step').textContent=qTag(db.lv,el)+DB_L[el]+'　'+(db.n+1)+' / '+QN;
+  $('#db-q').hidden=false;$('#db-card').hidden=true;
+  const ask=$('#db-ask');ask.textContent=q.ask;fitLine(ask,28);
+  const ph=$('#db-photo'),box=$('#db-choices');ph.innerHTML='';box.innerHTML='';box.style.pointerEvents='';
+  const pics=q.mode==='pic'||q.mode==='cry'||q.mode==='enpic';
+  box.className='choices'+(pics?' pics':'');box.style.setProperty('--n',q.opts.length);
+  if(!pics){const im=document.createElement('img');im.alt='';im.src=zImg(a);ph.appendChild(im)}
+  else if(q.mode!=='pic'){const b=document.createElement('button');b.className='db-play';b.textContent=q.mode==='cry'?'🔊':'🔤';b.setAttribute('aria-label','もういちど きく');b.onclick=()=>{qHint();dbAgain()};ph.appendChild(b)}
+  $('#db-again').hidden=q.mode==='name'||q.mode==='pic';
+  q.opts.forEach(o=>{
+    const bt=document.createElement('button');
+    if(pics){bt.className='choice db-pic';const im=document.createElement('img');im.alt='';im.src=zImg(o);bt.appendChild(im)}
+    else{bt.className='choice';bt.textContent=q.mode==='enname'?o.en:o.ja;bt.style.setProperty('--bc','var(--c'+(1+rnd(6))+')');if(q.mode==='enname')bt.classList.add('db-enbtn')}
+    bt.onclick=()=>{
+      if(o===a){bt.classList.add('good');box.style.pointerEvents='none';chime();
+        if(q.mode==='enpic'||q.mode==='enname'){say(a.ja+'。');dbEn(a)}
+        say('せいかい！ '+praiseText());combo();setTimeout(()=>dbCard(a,q),1100)}
+      else{bt.classList.add('shake');setTimeout(()=>bt.classList.remove('shake'),400);
+        if(q.mode==='enname'){dbEn(o)}
+        say((q.mode==='name'||q.mode==='enname'?'':o.ja+'。')+oshii())}
+    };
+    box.appendChild(bt);
+  });
+  say(q.voice);
+  if(q.mode==='cry')dbCry(a);
+  if(q.mode==='enpic')dbEn(a);
+}
+function dbAgain(){const q=db.q;if(!q)return;if(q.mode==='cry')dbCry(q.a,true);else if(q.mode==='enpic')say(AIV()?q.a.en+'.':q.a.en,true);else say(q.voice,true)}
+$('#db-again').onclick=()=>{qHint();dbAgain()};
+// せいかいの あとの カード：しゃしん・なまえ・えいご・ひとこと。はじめての どうぶつは ずかんに はいる
+function dbCard(a,q){
+  $('#db-q').hidden=true;$('#db-card').hidden=false;
+  $('#db-cimg').src=zImg(a);
+  $('#db-nm').textContent=a.ja;$('#db-en').textContent=a.en;
+  const ft=q.why||a.fact||'';const fe=$('#db-ft');fe.textContent=ft;
+  requestAnimationFrame(()=>fitLine(fe,24));
+  const sb=$('#db-snd');sb.hidden=!a.sound;sb.onclick=()=>dbCry(a,true);
+  const inZ=ZK.animals.includes(a),fresh=inZ&&!S.zukan[a.id];
+  if(inZ){S.zukan[a.id]=(S.zukan[a.id]|0)+1;save()}
+  const st=$('#db-new');st.hidden=!fresh;
+  if(fresh){st.textContent='🆕 ずかん '+Object.keys(S.zukan).length+' / '+ZA.length;say('ずかんに はいったよ！')}
+  if(ft)say(ft);
+}
+$('#db-next').onclick=()=>{db.n++;nextDoubutsu()};
+// ずかん：1ページ 10ぴき（スクロールしない）。まだの どうぶつは ？
+let dbPage=0;
+function dbBook(p){
+  S.zukan=S.zukan||{};const per=10,pages=Math.max(1,Math.ceil(ZA.length/per));dbPage=Math.max(0,Math.min(pages-1,p|0));
+  $('#db-bt').textContent='ずかん　'+Object.keys(S.zukan).filter(k=>ZA.some(a=>a.id===k)).length+' / '+ZA.length+' ひき';
+  $('#db-pg').textContent=(dbPage+1)+' / '+pages;$('#db-prev').disabled=dbPage===0;$('#db-nextp').disabled=dbPage>=pages-1;
+  const g=$('#db-bgrid');g.innerHTML='';
+  ZA.slice(dbPage*per,dbPage*per+per).forEach(a=>{
+    const b=document.createElement('button'),n=S.zukan[a.id];
+    if(n){b.innerHTML='<img alt=""><span></span>';b.querySelector('img').src=zImg(a);b.querySelector('span').textContent=a.ja;
+      b.onclick=()=>{say(a.ja+'。'+a.fact,true);dbCry(a)}}
+    else{b.className='no';b.innerHTML='<b>？</b><span>まだ</span>';b.onclick=()=>say('まだ あって いない どうぶつだよ',true)}
+    g.appendChild(b)});
+  $('#db-book').hidden=false;
+}
+$('#db-bookbtn').onclick=()=>dbBook(0);
+$('#db-prev').onclick=()=>dbBook(dbPage-1);$('#db-nextp').onclick=()=>dbBook(dbPage+1);
+$('#db-bclose').onclick=()=>{$('#db-book').hidden=true};
+// しりょうの クレジット（おやの せってい から）：写真と鳴き声の 作者・ライセンス・出典
+function zukanCredits(){
+  const all=ZK.animals.concat(ZK.extra),rows=[];
+  all.forEach(a=>{['photo','sound'].forEach(t=>{const c=a.credit&&a.credit[t];if(c)rows.push([a.ja,t==='photo'?'写真':'鳴き声',c])})});
+  const d=document.createElement('div');d.className='flash';
+  const box=document.createElement('div');box.className='fbox zk-cred';
+  box.innerHTML='<h3>しりょうのクレジット（どうぶつクイズ）</h3><p class="small">写真と鳴き声は Wikimedia Commons のものを、それぞれのライセンスに従って使っています（大きさを変え、鳴き声は一部を切り出しています）。</p><div class="zk-list"></div>';
+  const L=box.querySelector('.zk-list');
+  rows.forEach(([n,t,c])=>{const r=document.createElement('div');r.className='zk-row';
+    r.innerHTML='<b></b> <span></span><br><small></small>';r.querySelector('b').textContent=n+'（'+t+'）';
+    r.querySelector('span').textContent=c.author+' ／ '+(c.license||'');
+    r.querySelector('small').textContent=c.title+'　'+(c.url||'');L.appendChild(r)});
+  const x=document.createElement('button');x.className='btn';x.textContent='とじる';x.onclick=()=>d.remove();
+  box.appendChild(x);d.appendChild(box);document.body.appendChild(d);
+}
+$('#sys-credits').onclick=zukanCredits;
+
 /* ---- kimari: ならびの きまりを みつけて、？に はいる ものを えらぶ。2かい クリアで レベルが あがる ---- */
 const KM_SETS=[['🍎','🍌','🍇','🍓','🍊','🍉'],['🐶','🐱','🐰','🐻','🐼','🐸'],['🚗','🚌','🚀','✈️','🚲','⛵'],['🔴','🔵','🟡','🟢','🟣','🟠'],['⭐','🔺','🟦','❤️','🌙','⚪']];
 const KM_UNITS=[[],['AB'],['AAB','ABB','AABB'],['ABC'],['AB','AAB','ABB','ABC','AABB']];
@@ -3488,7 +3685,7 @@ function nextMigi(){
 
 /* ---- growth せいちょうの きろく（おうちのひと むけ）：manabi-log から グラフを つくる。ネットには おくらない ---- */
 const GR_STAGE={
-  math:()=>CALC.map(c=>c[0]),shop:()=>SHOP.map(c=>c[0]),kotoba:()=>KT_L,nakama:()=>NK_L,migi:()=>MG_L,eigo:()=>EIGO_L,
+  math:()=>CALC.map(c=>c[0]),shop:()=>SHOP.map(c=>c[0]),kotoba:()=>KT_L,nakama:()=>NK_L,migi:()=>MG_L,eigo:()=>EIGO_L,doubutsu:()=>DB_L,
   howmany:()=>QLV.howmany,compare:()=>QLV.compare,tokei:()=>['○じ ちょうど','○じはん','5ふん きざみ'],
   kimari:()=>['AB','AAB・ABB','ABC','？が まんなか','ふえる・へる','かずの きまり'],robot:()=>RB_NAME.slice(1),
   hira:()=>TR_NAME.slice(1),kata:()=>TR_NAME.slice(1),num:()=>TR_NAME.slice(1)};
@@ -3502,7 +3699,7 @@ const grEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const GR_AGE={
   math:[4.5,4.5,5,4.5,5, 5,5,5.5, 5.5,5.5, 5.5, 6,6,6.5, 5,5,5.5, 5.5,5.5,6, 6,6.5,6.5],
   shop:[4.5,5,5,5.5,5.5,6.5], kotoba:[4,4.5,5,5.5,6], nakama:[3.5,4.5,5,5,6], migi:[5,6,5.5,5.5,5,6,6,6,6.5,7],
-  eigo:[5,5.5,6,8], howmany:[3,3.5,4,4.5,5,5,5.5], compare:[3.5,4,4.5,5,5.5,6,6.5], tokei:[6,6.5,7.5],
+  eigo:[5,5.5,6,8], doubutsu:[3,3.5,4.5,4,4.5,5.5,5.5,5.5,6,7,6], howmany:[3,3.5,4,4.5,5,5,5.5], compare:[3.5,4,4.5,5,5.5,6,6.5], tokei:[6,6.5,7.5],
   kimari:[4,4.5,5,5.5,6,7], robot:[3.5,4,4,4.5,5,5.5,6,7]};
 // かな・すうじ：「みて かく」で かける もじの わりあいで みる
 const GR_KANA_AGE={hira:5.5,kata:6.5,num:5};
@@ -3796,7 +3993,30 @@ $('#sys-ads').onclick=()=>{
 };
 $('#sys-clearerr').onclick=()=>{try{window.Android.clearError();$('#diag-info').textContent='落ちたとき・縦のアプリを開いたときの記録\n'+window.Android.diagLog();parentInfo()}catch(e){}};
 $('#sys-acc').onclick=()=>{try{window.Android.openAccessibility()}catch(e){}};
-$('#sys-update').onclick=()=>{try{window.Android.openUpdate()}catch(e){}};
+// アプリの更新：アプリの中で新しい版を取ってきてインストーラーを開く。対応していない版・失敗したときはブラウザで
+const updWeb=()=>{try{window.Android.openUpdate()}catch(e){}};
+function updShow(msg,go,web){$('#upd-box').hidden=false;$('#upd-msg').textContent=msg;$('#upd-go').hidden=!go;$('#upd-web').hidden=!web}
+window.updStatus=function(o){
+  const mb=o.size?'（'+Math.round(o.size/1048576)+'MB）':'';
+  switch(o.state){
+    case 'latest':updShow('いまの版（'+o.cur+'）が最新です。');break;
+    case 'new':updShow('新しい版 '+o.name+mb+' があります。いまの版は '+(o.cur||'不明')+' です。',true);break;
+    case 'perm':updShow('はじめの1回だけ、開いた画面で「この提供元のアプリを許可」をオンにしてください。戻ってきたら、もう一度「新しい版を入れる」を押してください。',true);break;
+    case 'dl':updShow('新しい版を取ってきています… '+o.pct+'%');break;
+    case 'installing':updShow('インストールの準備をしています…');break;
+    case 'confirm':updShow('出てきた画面で「インストール」（または「更新」）を押してください。終わると、まなびチケットが新しい版で立ち上がります。');break;
+    case 'done':updShow('更新しました。');break;
+    case 'cancel':updShow('インストールをやめました。',true);break;
+    default:updShow((o.msg||'うまくいきませんでした。')+'　ブラウザからも更新できます。',true,true);
+  }
+};
+$('#sys-update').onclick=()=>{
+  let ok=false;try{ok=window.Android.updAvail()}catch(e){}
+  if(!ok){updWeb();return}
+  updShow('新しい版があるか調べています…');try{window.Android.updCheck()}catch(e){updWeb()}
+};
+$('#upd-go').onclick=()=>{updShow('新しい版を取ってきています…');try{window.Android.updInstall()}catch(e){updShow('うまくいきませんでした。',false,true)}};
+$('#upd-web').onclick=updWeb;
 $('#sys-store').onclick=()=>{try{window.Android.openStore()}catch(e){}};
 document.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>armed(b,()=>{
   const k=b.dataset.arm;
@@ -4568,7 +4788,7 @@ async function importNurie(e){
 }
 $('#nurie-file').onchange=importNurie;
 $('#nurie-clear').onclick=function(){armed(this,async()=>{await mClear('nurie');S.nurieIdx=0;save();refreshMedia()})};
-const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo};
+const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo};
 buildMissions();
 $('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');
