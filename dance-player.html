@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>dance</title>
+<style>
+/* ダンスの どうが（YouTube の 埋め込みプレーヤーだけ。ダウンロードは しない）。
+   アプリでは https://manabi.local/app/dance-player.html として よばれる（YouTube に 正しい リファラを わたすため）。
+   ズーム・位置で 余計な ところを かくし、上に 透明な shield を のせて タップを 受けない。 */
+html,body{margin:0;height:100%;overflow:hidden;background:#000}
+#wrap{position:absolute;inset:0;overflow:hidden}
+#stage{position:absolute;inset:0;transform-origin:50% 50%;transition:transform .15s}
+#stage iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+#shield{position:absolute;inset:0;z-index:5;background:transparent}
+</style></head>
+<body><div id="wrap"><div id="stage"><div id="yt"></div></div></div><div id="shield"></div>
+<script>
+'use strict';
+// 親（まなびチケットの 画面）との やりとりは postMessage だけ。
+let P=null,api=false,cfg=null,loops=0,tm=0,rate=1,want=false,lastSent=0,seeking=0;
+const post=o=>{try{parent.postMessage(Object.assign({dance:1},o),'*')}catch(e){}};
+const num=(v,d)=>{v=Number(v);return isFinite(v)?v:d};
+function view(z,x,y){
+  z=Math.min(4,Math.max(1,num(z,1)));x=Math.max(-60,Math.min(60,num(x,0)));y=Math.max(-60,Math.min(60,num(y,0)));
+  document.getElementById('stage').style.transform='translate('+x+'%,'+y+'%) scale('+z+')';
+}
+function segEnd(){const d=P&&P.getDuration?P.getDuration():0;const e=num(cfg&&cfg.e,0);return e>0&&(!d||e<d)?e:(d||0)}
+function create(){
+  if(!api||!cfg)return;
+  if(P){try{P.destroy()}catch(e){}P=null}
+  document.getElementById('stage').innerHTML='<div id="yt"></div>';
+  loops=0;
+  P=new YT.Player('yt',{
+    host:'https://www.youtube-nocookie.com',
+    videoId:cfg.vid,
+    playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,iv_load_policy:3,cc_load_policy:0,modestbranding:1,autoplay:0,
+      start:Math.floor(num(cfg.s,0)),origin:location.origin},
+    events:{
+      onReady:()=>{try{P.setPlaybackRate(rate)}catch(e){}post({ev:'ready',dur:P.getDuration()});if(want)play()},
+      onStateChange:e=>{
+        post({ev:'state',st:e.data});
+        if(e.data===0){loopDone()}          // さいごまで いった（終了秒が 動画の さいご）
+      },
+      onError:e=>post({ev:'error',code:e.data}),
+      onPlaybackRateChange:e=>post({ev:'rate',r:e.data})
+    }
+  });
+  clearInterval(tm);tm=setInterval(tick,100);
+}
+function loopDone(){
+  loops++;post({ev:'loop',n:loops});
+  try{P.seekTo(num(cfg.s,0),true);seeking=Date.now();if(want)P.playVideo()}catch(e){}
+}
+function tick(){
+  if(!P||!P.getCurrentTime||!cfg)return;
+  let t=0,st=-1;try{t=P.getCurrentTime();st=P.getPlayerState()}catch(e){return}
+  const s=num(cfg.s,0),e=segEnd();
+  if(st===1&&Date.now()-seeking>600){
+    if(e>0&&t>=e-0.08)loopDone();
+    else if(t<s-0.6){try{P.seekTo(s,true);seeking=Date.now()}catch(_){}}
+  }
+  if(Date.now()-lastSent>=200){lastSent=Date.now();post({ev:'time',t,s,e,st})}
+}
+function play(){want=true;if(!P||!P.playVideo)return;try{const t=P.getCurrentTime(),s=num(cfg.s,0),e=segEnd();if(t<s-0.3||(e>0&&t>=e-0.1)){P.seekTo(s,true);seeking=Date.now()}P.playVideo()}catch(e){}}
+window.addEventListener('message',ev=>{
+  if(ev.source!==parent)return;
+  const m=ev.data;if(!m||typeof m!=='object'||!m.cmd)return;
+  switch(m.cmd){
+    case 'load':cfg={vid:String(m.vid||''),s:num(m.s,0),e:num(m.e,0)};rate=num(m.rate,1);want=!!m.play;view(m.z,m.x,m.y);create();break;
+    case 'seg':if(cfg){cfg.s=num(m.s,0);cfg.e=num(m.e,0)}break;
+    case 'view':view(m.z,m.x,m.y);break;
+    case 'play':play();break;
+    case 'pause':want=false;try{P&&P.pauseVideo()}catch(e){}break;
+    case 'restart':try{P.seekTo(num(cfg.s,0),true);seeking=Date.now();if(want)P.playVideo()}catch(e){}break;
+    case 'seek':try{P.seekTo(Math.max(0,num(m.t,0)),true);seeking=Date.now()}catch(e){}break;
+    case 'rate':rate=num(m.r,1);try{P&&P.setPlaybackRate(rate)}catch(e){}break;
+  }
+});
+window.onYouTubeIframeAPIReady=function(){api=true;post({ev:'api'});create()};
+const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';
+sc.onerror=()=>post({ev:'error',code:'net'});
+document.head.appendChild(sc);
+post({ev:'hello'});
+</script>
+</body></html>

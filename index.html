@@ -827,6 +827,60 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
 .approw .anm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .famedit{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px;padding:8px;border:2px dashed var(--line);border-radius:14px}
 .famedit input[type=text]{max-width:12em}
+/* ===== ダンス（YouTube の 区間ループ） ===== */
+#v-dance{--dk1:#FF6FB5;--dk2:#FFB547;--dk3:#5BC8FF;--dk4:#7BE07B;--dk5:#B98CFF}
+.dwrap{flex:1;min-height:0;display:flex;gap:14px;align-items:stretch}
+.dmain{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.dstage{position:relative;width:min(100%,calc((100dvh - 120px) * 1.7778));background:#111;border-radius:22px;overflow:hidden;border:5px solid var(--dk1);box-shadow:0 0 0 5px var(--dk2),0 8px 0 5px rgba(0,0,0,.12)}
+.dstage::before{content:"";display:block;padding-bottom:56.25%}
+.dstage .dframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.dmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#fff;font-size:24px;line-height:1.6;background:linear-gradient(135deg,#FF6FB5,#B98CFF 55%,#5BC8FF);z-index:2}
+.dmsg .dm-ic{font-size:64px;display:block;animation:dbob 1.2s ease-in-out infinite alternate}
+.dprog{position:relative;width:min(100%,calc((100dvh - 120px) * 1.7778));height:34px;flex:none}
+.dbar{position:absolute;left:0;right:0;top:11px;height:12px;border-radius:99px;background:color-mix(in srgb,var(--dk3) 25%,var(--surface));overflow:hidden}
+.dbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--dk1),var(--dk2),var(--dk4),var(--dk3));border-radius:99px}
+.drun{position:absolute;top:-2px;left:0;font-size:30px;line-height:1;transform:translateX(-50%);transition:left .2s linear}
+.dside{width:clamp(230px,27vw,320px);flex:none;display:flex;flex-direction:column;gap:10px;align-items:stretch;overflow:hidden auto;padding:2px 4px 6px 2px}
+.dbtn{display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;width:100%;min-height:64px;padding:8px 16px;border-radius:22px;font-size:22px;font-weight:900;color:#fff;background:var(--dk5);box-shadow:0 5px 0 rgba(0,0,0,.18);font-family:var(--font-display)}
+.dbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+.dbtn .di{font-size:30px;width:40px;text-align:center;flex:none}
+.dbtn.dplay{background:var(--dk1);min-height:76px;font-size:26px}
+.dbtn.dre{background:var(--dk3)}
+.dbtn.ddone{background:linear-gradient(135deg,#FFC531,#FF8A3D);color:#5A2A00;min-height:76px;font-size:28px}
+.dbtn.ddone:not(:disabled){animation:dglow 1.1s ease-in-out infinite alternate}
+.dbtn:disabled{opacity:.4;filter:grayscale(.5);cursor:not-allowed;animation:none}
+.dspeeds{display:flex;flex-direction:column;gap:8px}
+.dsp{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;min-height:54px;padding:6px 14px;border-radius:18px;font-size:19px;font-weight:900;background:var(--surface);border:4px solid var(--line)}
+.dsp .di{font-size:28px;width:36px;text-align:center}
+.dsp.on{border-color:var(--dk4);background:color-mix(in srgb,var(--dk4) 30%,var(--surface))}
+.dloops{min-height:40px;font-size:30px;letter-spacing:2px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.dloops small{font-size:17px;letter-spacing:0;color:var(--muted)}
+.dhint{font-size:16px;color:var(--muted);line-height:1.4}
+.dpick{display:flex;flex-direction:column;gap:8px}
+.dpk{display:flex;align-items:center;justify-content:flex-start;gap:10px;text-align:left;padding:6px;border-radius:16px;border:4px solid var(--line);background:var(--surface);font-size:17px;font-weight:900;min-height:58px}
+.dpk img{width:72px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#ddd}
+.dpk.on{border-color:var(--dk1);background:color-mix(in srgb,var(--dk1) 18%,var(--surface))}
+.dpop{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:44px;font-family:var(--font-display);color:#fff;text-shadow:0 3px 0 #FF6FB5,0 0 18px rgba(0,0,0,.4);z-index:6;pointer-events:none;animation:dpop 1.4s ease-out forwards;white-space:nowrap}
+@keyframes dpop{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+@keyframes dglow{from{box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 0 0 rgba(255,197,49,.0)}to{box-shadow:0 5px 0 rgba(0,0,0,.18),0 0 0 8px rgba(255,197,49,.45)}}
+@keyframes dbob{from{transform:translateY(0) rotate(-8deg)}to{transform:translateY(-10px) rotate(8deg)}}
+/* 高さが ひくい がめん：はやさは 横に 3つ ならべ、ボタンを すこし ちいさく */
+@media (max-height:700px){.dspeeds{flex-direction:row;gap:6px}.dsp{flex:1;min-width:0;flex-direction:column;gap:0;justify-content:center;text-align:center;font-size:14px;line-height:1.2;min-height:58px;padding:4px 2px;border-width:3px}.dsp .di{width:auto;font-size:24px}.dbtn{min-height:50px;font-size:19px;padding:6px 12px}.dbtn .di{font-size:24px;width:32px}.dbtn.dplay,.dbtn.ddone{min-height:58px;font-size:22px}.dloops{min-height:28px;font-size:22px}.dside{gap:7px}.dhint{font-size:14px}}
+@media (max-height:460px){.dbtn.dre .di{display:none}.dbtn,.dbtn.dplay,.dbtn.ddone{min-height:44px;font-size:18px}.dsp{min-height:46px}.dsp .di{font-size:20px}.dloops{min-height:22px;font-size:18px}.dside{gap:5px}}
+@media (orientation:portrait){.dwrap{flex-direction:column}.dside{width:auto;flex:1}.dstage,.dprog{width:100%}}
+/* おうちのひと：ダンス動画の登録 */
+#v-dancecfg:not([hidden]){display:block;flex:none}
+.dcwrap{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.dcleft{flex:1 1 280px;min-width:0}
+.dcright{flex:2 1 420px;min-width:0}
+.dcright .dstage{width:100%;border-width:3px;box-shadow:none}
+.dcrow{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:8px;border:3px solid var(--line);border-radius:16px;margin-bottom:8px;background:var(--bg);text-align:left;width:100%}
+.dcrow img{width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none;background:#ddd}
+.dcrow.on{border-color:var(--c4)}
+.dcrow small{display:block;color:var(--muted);font-weight:500;font-size:14px}
+.dcright .panel input[type=text]{max-width:none}
+.dcright .panel input[type=range]{width:min(100%,260px);padding:0}
+.dc-now{font-variant-numeric:tabular-nums}
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mascot" viewBox="0 0 100 100">
@@ -1010,6 +1064,54 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
     <div class="word">ひらがなと カタカナの おなじもじを さがそう</div>
   </section>
 
+  <!-- DANCE（YouTube の 区間ループ） -->
+  <section id="v-dance" hidden>
+    <div class="top"><button class="back" data-home>もどる</button><span class="pill" id="dance-title">💃 おどろう</span></div>
+    <div class="dwrap">
+      <div class="dmain">
+        <div class="dstage" id="dance-stage"><div class="dmsg" id="dance-msg" hidden></div></div>
+        <div class="dprog" aria-hidden="true"><div class="dbar"><i id="dance-bar"></i></div><span class="drun" id="dance-run">💃</span></div>
+      </div>
+      <div class="dside">
+        <div class="dpick" id="dance-pick"></div>
+        <button class="dbtn dplay" id="dance-play"><span class="di" id="dance-play-i">▶</span><span id="dance-play-t">はじめる</span></button>
+        <button class="dbtn dre" id="dance-re"><span class="di">🔁</span>さいしょから</button>
+        <div class="dspeeds" id="dance-speeds"></div>
+        <div class="dloops" id="dance-loops"></div>
+        <button class="dbtn ddone" id="dance-done" disabled><span class="di">🌟</span>できた！</button>
+        <div class="dhint" id="dance-hint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- おうちのひと：ダンス動画の登録 -->
+  <section id="v-dancecfg" hidden>
+    <div class="top"><button class="back" id="dc-back">もどる</button><span class="pill">💃 ダンス動画の登録</span></div>
+    <div class="dcwrap">
+      <div class="dcleft panel">
+        <div id="dc-list"></div>
+        <button type="button" class="btn ghost" id="dc-add">＋ 動画を追加</button>
+        <label>クリアに必要な回数<input id="dc-need" type="number" min="1" max="10" inputmode="numeric"></label>
+        <div class="small">区間（開始〜終了）を最後まで通して踊ると1回。決めた回数に届くか、子どもが「できた！」を押すとクリアで、スタンプがもらえます（遊びのゲーム扱い：スタンプカード1枚に1つまで・1日の上限も同じ）。「できた！」は、区間の半分の時間ほど再生してから押せるようになります。<br>動画はダウンロードせず、YouTube の埋め込みプレーヤーで再生します（インターネットが必要）。投稿者が埋め込みを禁止している動画は再生できません。<br>ズームと位置で、動画の余計な部分（タイトル・ロゴなど）を隠せます。子どもの画面では YouTube のボタンは出ず、動画はタップできません。</div>
+      </div>
+      <div class="dcright" id="dc-edit" hidden>
+        <div class="dstage" id="dc-stage"><div class="dmsg" id="dc-msg" hidden></div></div>
+        <div class="panel" style="margin-top:12px">
+          <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn" id="dc-play">▶ 再生</button><button type="button" class="btn ghost" id="dc-re">区間の最初から</button><span class="small dc-now" id="dc-now"></span></div>
+          <label>名前（子どもに見えます。ひらがながおすすめ）<input id="dc-name" type="text" maxlength="20" placeholder="れい：ぱぷりか"></label>
+          <label>YouTube の URL<input id="dc-url" type="text" placeholder="https://www.youtube.com/watch?v=…" inputmode="url"></label>
+          <label>開始（秒 または 分:秒）<span class="row" style="gap:8px"><input id="dc-s" type="text" inputmode="decimal" placeholder="0:00"><button type="button" class="btn ghost" id="dc-s-now">今の位置</button></span></label>
+          <label>終了（空なら最後まで）<span class="row" style="gap:8px"><input id="dc-e" type="text" inputmode="decimal" placeholder="1:30"><button type="button" class="btn ghost" id="dc-e-now">今の位置</button></span></label>
+          <label>ズーム <b id="dc-zv"></b><input id="dc-z" type="range" min="1" max="3" step="0.05"></label>
+          <label>左右の位置 <b id="dc-xv"></b><input id="dc-x" type="range" min="-50" max="50" step="1"></label>
+          <label>上下の位置 <b id="dc-yv"></b><input id="dc-y" type="range" min="-50" max="50" step="1"></label>
+          <div class="small" id="dc-err"></div>
+          <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn" id="dc-save">保存</button><button type="button" class="btn ghost" id="dc-reset">ズーム・位置を戻す</button><button type="button" class="btn ghost" id="dc-del">この動画を消す</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- REACT -->
   <section id="v-react" hidden>
     <div class="top"><button class="back" data-home>もどる</button><span class="pill" id="react-count">0 / 10</span></div>
@@ -1139,6 +1241,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
     </div>
     <div class="panel" id="parent-panel" hidden>
       <button type="button" class="btn" id="gr-open">📈 成長の記録を見る（得意・苦手・好き）</button>
+      <button type="button" class="btn ghost" id="dc-open">💃 ダンス動画の登録・調整</button>
       <div class="small" id="know-today" style="margin-top:8px"></div>
       <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="set-know" style="width:auto"> 「しっているかな？」を出す（その日の最初・使用30分・1時間のとき、ホームに戻った区切りで）</label>
       <div id="wu-row" hidden style="margin-top:10px"><div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button type="button" class="btn ghost" id="wu-btn">アップデートを確認</button><span class="small" id="wu-msg"></span></div><div class="small" id="wu-ver"></div></div>
@@ -1246,6 +1349,7 @@ const MISSIONS=[
   {k:'kotoba',n:'ことばづくり',g:'📝',c:'--c2'},
   {k:'abc',n:'ABC',g:'🔤',c:'--c3'},
   {k:'eigo',n:'えいごの たんご',g:'🐶',c:'--c1'},
+  {k:'dance',n:'おどろう',g:'💃',c:'--c4'},
 ];
 const ABC=[['A','エー','アップル','🍎','apple'],['B','ビー','ボール','⚽','ball'],['C','シー','キャット','🐱','cat'],['D','ディー','ドッグ','🐶','dog'],['E','イー','エッグ','🥚','egg'],['F','エフ','フィッシュ','🐟','fish'],['G','ジー','ガール','👧','girl'],['H','エイチ','ハット','🎩','hat'],['I','アイ','アイス','🍦','ice'],['J','ジェー','ジュース','🧃','juice'],['K','ケー','カイト','🪁','kite'],['L','エル','ライオン','🦁','lion'],['M','エム','ムーン','🌙','moon'],['N','エヌ','ノーズ','👃','nose'],['O','オー','オレンジ','🍊','orange'],['P','ピー','ピッグ','🐷','pig'],['Q','キュー','クイーン','👑','queen'],['R','アール','ラビット','🐰','rabbit'],['S','エス','サン','☀️','sun'],['T','ティー','タイガー','🐯','tiger'],['U','ユー','アンブレラ','☂️','umbrella'],['V','ブイ','バイオリン','🎻','violin'],['W','ダブリュー','ウォーター','💧','water'],['X','エックス','ボックス','📦','box'],['Y','ワイ','イエロー','💛','yellow'],['Z','ゼット','ゼブラ','🦓','zebra']];
 const WORDS=[
@@ -1559,6 +1663,7 @@ function inkBox(im){
   return {x:bx,y:by,w:Math.min(W-bx,Math.ceil((x1+1)/s)-bx),h:Math.min(H-by,Math.ceil((y1+1)/s)-by)};
 }
 function show(v){
+  if(DN&&DN.view&&DN.view!==v)danceLeave();
   cancelAnim();sayCut();midDone=false;try{midClose()}catch(e){}try{demoClear();if(typeof sh==='object'&&sh)clearTimeout(sh.idleT);if(typeof rb==='object'&&rb)clearTimeout(rb.idleT)}catch(e){}
   if(v!=='albmgr'&&amUrls.length){amUrls.forEach(u=>URL.revokeObjectURL(u));amUrls=[]}
   setOri(ORI[v]||'land');
@@ -1572,7 +1677,7 @@ function show(v){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]')){leaveTV();show('home')}});
 let _flash=false;
-const RULES={count:'すうじを 1から じゅんばんに おしてね',hira:'おてほんを みながら、ゆびで なぞってね',kata:'おてほんを みながら、ゆびで なぞってね',num:'おてほんを みながら、ゆびで なぞってね',math:'くだものや しきで、たしざん ひきざんを しよう',shop:'おみせで かいものを して、かずを かぞえよう',kotoba:'ばらばらの もじを ならべて、ことばを つくろう',nakama:'なかまはずれや、はんたいの ことばを みつけよう',migi:'みぎと ひだり、ようびや きせつを おぼえよう',imi:'ゆびで タッチして、かぞえてね',tokei:'とけいを よんだり、はりを うごかしたり してね',kokki:'はたを みて、どこの くにか あててね',doubutsu:'しゃしんや なきごえで、どうぶつを あててね',kimari:'ならびの きまりを みつけて、はいる ものを えらんでね',robot:'やじるしを ならべて、ロボットを ゴールまで うごかしてね',howmany:'いくつ あるか かぞえて、こたえを おしてね',compare:'おおきい ほうを おしてね',memory:'おなじ カードを 2まい さがしてね',nurie:'すきな いろを えらんで、ぬってね',trace:'えの せんを ゆびで なぞってね',react:'でてきた まるを はやく タッチしてね',abc:'もじと おとを きいて、つぎへ を おしてね',eigo:'えいごを きいて、えを えらんでね'};
+const RULES={count:'すうじを 1から じゅんばんに おしてね',hira:'おてほんを みながら、ゆびで なぞってね',kata:'おてほんを みながら、ゆびで なぞってね',num:'おてほんを みながら、ゆびで なぞってね',math:'くだものや しきで、たしざん ひきざんを しよう',shop:'おみせで かいものを して、かずを かぞえよう',kotoba:'ばらばらの もじを ならべて、ことばを つくろう',nakama:'なかまはずれや、はんたいの ことばを みつけよう',migi:'みぎと ひだり、ようびや きせつを おぼえよう',imi:'ゆびで タッチして、かぞえてね',tokei:'とけいを よんだり、はりを うごかしたり してね',kokki:'はたを みて、どこの くにか あててね',doubutsu:'しゃしんや なきごえで、どうぶつを あててね',kimari:'ならびの きまりを みつけて、はいる ものを えらんでね',robot:'やじるしを ならべて、ロボットを ゴールまで うごかしてね',howmany:'いくつ あるか かぞえて、こたえを おしてね',compare:'おおきい ほうを おしてね',memory:'おなじ カードを 2まい さがしてね',nurie:'すきな いろを えらんで、ぬってね',trace:'えの せんを ゆびで なぞってね',react:'でてきた まるを はやく タッチしてね',abc:'もじと おとを きいて、つぎへ を おしてね',eigo:'えいごを きいて、えを えらんでね',dance:'どうがを みながら、いっしょに おどってね'};
 async function flashPhoto(key,go){
   if(_flash)return;_flash=true;
   let u='',rev=false;
@@ -1771,6 +1876,7 @@ function renderHome(){
       if(pn&&im){if(!S.pet[m.k]){S.pet[m.k]={a:pn.a,st:pn.st,f:pn.f,p:pn.p};petSeed=1;if(pn.st>=4)petHouseAdd(pn.a,pn.n,m.k);if(m.k==='math'&&pn.a==='kuma')petHouseAdd('usagi','うさぎ','math')}const u=petImg(pn.a,pn.st);if(im.getAttribute('src')!==u)im.src=u;petRing(el.querySelector('.rf'),pn.f,pn.st>=4)}}catch(e){}
   });
   if(petSeed){petSeed=0;save()}
+  {const el=$('#m-dance');if(el)el.hidden=!danceList().length}
   // ならびじゅん：⭐おすすめ → ぺこぺこ → まだ スタンプの ない ゲーム → きょう もう スタンプを もらった ゲーム
   {const rest=MISSIONS.map(m=>m.k).filter(k=>!cur.includes(k)),rank=k=>petHungry(k)?0:dayStamped(k)?2:1;
    [...cur,...rest.sort((a,b)=>rank(a)-rank(b))].forEach(k=>$('#missions').appendChild($('#m-'+k)))}
@@ -1866,7 +1972,7 @@ function cardIntro(){
 $('#ci-ok').onclick=()=>{$('#card-intro').hidden=true;$('#card-intro').dataset.tk='';S.cardIntro=1;save()};
 $('#ci-again').onclick=()=>{introTimer=introTimer||1;S.cardIntro=0;save();show('home');renderHome();cardIntro()};
 // あそびの ゲーム（スタンプは カード 1まいに 1つまで）
-const PLAY_K=['nurie','trace','react','memory'];
+const PLAY_K=['nurie','trace','react','memory','dance'];
 function finish(key,extra){
   const hungry=petHungry(key);
   S.dayStamp=(S.dayStamp&&S.dayStamp.day===today()&&Array.isArray(S.dayStamp.ks))?S.dayStamp:{day:today(),ks:[]};
@@ -4788,7 +4894,227 @@ async function importNurie(e){
 }
 $('#nurie-file').onchange=importNurie;
 $('#nurie-clear').onclick=function(){armed(this,async()=>{await mClear('nurie');S.nurieIdx=0;save();refreshMedia()})};
-const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo};
+/* ---- ダンス：YouTube の 埋め込みプレーヤーで、区間（開始〜終了）を くりかえし おどる ----
+   どうがは ダウンロードしない。おうちのひと画面で とうろく：S.dance={list:[{id,name,url,vid,s,e,z,x,y}],need,last}
+   アプリでは プレーヤーを https://manabi.local/app/dance-player.html で よぶ（YouTube に 正しい リファラを わたすため）。
+   その あいだ 本体は Android の きのうを しめる（YouTube の わくから よばれないように）。あける かぎは この がめんだけが もつ。
+   ※ きどうの とちゅうでも よばれるので、ここの じょうたいは var と function（あとから かいても つかえる）にしておく */
+var DN={view:'',fr:null,tok:'',ready:false,q:[],v:null,loops:0,st:-1,playMs:0,lastAt:0,cleared:false,rate:1,t:0,s:0,e:0};
+var DC={id:null,cur:null,loaded:'',t:0,st:-1};
+var DANCE_RATES=[[0.5,'🐢','ゆっくり'],[0.75,'🐇','すこし ゆっくり'],[1,'🐆','ふつう']];
+var DANCE_ERR={2:['どうがの ばしょが まちがって いるみたい','URL が正しくないようです'],5:['どうがが うまく うごかないよ','この端末では再生できない動画のようです'],100:['どうがが みつからないよ','動画が削除されたか、非公開です'],101:['この どうがは ここでは みられないよ','投稿者が埋め込みを禁止している動画です。別の動画を選んでください'],150:['この どうがは ここでは みられないよ','投稿者が埋め込みを禁止している動画です。別の動画を選んでください'],153:['どうがを よみこめないよ','プレーヤーの読み込みに失敗しました（リファラ）。アプリ本体を最新にしてください'],net:['インターネットに つながって いないみたい','インターネットにつながっていません']};
+function danceS(){if(!S.dance||typeof S.dance!=='object')S.dance={};const D=S.dance;if(!Array.isArray(D.list))D.list=[];if(!(D.need>=1))D.need=1;return D}
+function danceList(){return danceS().list.filter(v=>v&&v.vid)}
+function ytId(u){
+  u=String(u||'').trim();if(/^[\w-]{11}$/.test(u))return u;
+  try{const x=new URL(/^https?:/i.test(u)?u:'https://'+u),h=x.hostname.replace(/^(www|m|music)\./,'');
+    if(h==='youtu.be'){const id=(x.pathname.split('/')[1]||'');return /^[\w-]{11}$/.test(id)?id:''}
+    if(/(^|\.)youtube(-nocookie)?\.com$/.test(h)){const v=x.searchParams.get('v');if(v&&/^[\w-]{11}$/.test(v))return v;const m=x.pathname.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/);if(m)return m[1]}
+  }catch(e){}
+  return '';
+}
+function parseSec(v){
+  v=String(v==null?'':v).trim().replace(/[：]/g,':').replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if(!v)return 0;
+  let m=v.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+(?:\.\d+)?)s)?$/i);if(m&&(m[1]||m[2]||m[3]))return (+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0);
+  if(/^\d+(\.\d+)?$/.test(v))return +v;
+  m=v.match(/^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$/);if(m)return (+m[1]||0)*3600+(+m[2])*60+(+m[3]);
+  return NaN;
+}
+function urlStart(u){try{const x=new URL(/^https?:/i.test(u)?u:'https://'+u),t=x.searchParams.get('t')||x.searchParams.get('start');return t?parseSec(t):NaN}catch(e){return NaN}}
+function fmtSec(t){t=Math.max(0,+t||0);const m=Math.floor(t/60),s=t-m*60,r=Math.round(s*10)/10;return m+':'+(r<10?'0':'')+(r%1?r.toFixed(1):String(r))}
+function danceLeave(){
+  if(!DN)return;
+  if(DN.fr){try{DN.fr.remove()}catch(e){}DN.fr=null}
+  DN.view='';DN.ready=false;DN.q=[];DN.st=-1;DC.loaded='';
+  if(DN.tok){const t=DN.tok;DN.tok='';try{window.Android.danceEnd(t)}catch(e){}}
+}
+// プレーヤーの わくを おく。'' ＝ OK、'old' ＝ アプリ本体が ふるい、'busy' ＝ しめた ままに なっている
+function danceMount(box,view){
+  danceLeave();
+  let src='dance-player.html';
+  if(NATIVE()){
+    if(typeof window.Android.danceBegin!=='function')return 'old';
+    let t='';try{t=window.Android.danceBegin()||''}catch(e){}
+    if(!t)return 'busy';
+    DN.tok=t;src='https://manabi.local/app/dance-player.html';
+  }
+  const f=document.createElement('iframe');f.className='dframe';f.title='ダンスの どうが';
+  f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';f.src=src;
+  box.prepend(f);DN.fr=f;DN.view=view;
+  return '';
+}
+function dpost(m){if(!DN.fr)return;if(!DN.ready){DN.q.push(m);return}try{DN.fr.contentWindow.postMessage(m,'*')}catch(e){}}
+window.addEventListener('message',ev=>{
+  if(!DN.fr||ev.source!==DN.fr.contentWindow)return;
+  const m=ev.data;if(!m||typeof m!=='object'||!m.dance)return;
+  if(m.ev==='hello'){DN.ready=true;const q=DN.q;DN.q=[];q.forEach(dpost);return}
+  if(DN.view==='dance')danceKidEv(m);else if(DN.view==='dancecfg')dcEv(m);
+});
+const ytThumb=id=>'https://i.ytimg.com/vi/'+encodeURIComponent(id)+'/mqdefault.jpg';
+
+/* こどもの がめん */
+function danceMsg(t,ic){const m=$('#dance-msg');m.hidden=!t;m.innerHTML=t?'<div><span class="dm-ic">'+(ic||'💃')+'</span>'+t+'</div>':''}
+function startDance(){
+  show('dance');
+  DN.rate=1;DN.cleared=false;DN.v=null;DN.loops=0;DN.playMs=0;
+  const L=danceList();
+  renderDancePick();renderDanceSpeeds();danceProg(0);danceUI();
+  if(!L.length){danceMsg('おうちのひとに、おどる どうがを<br>いれて もらってね','📺');say('おうちのひとに、どうがを いれて もらってね');return}
+  const r=danceMount($('#dance-stage'),'dance');
+  if(r){danceMsg(r==='old'?'おうちのひとへ：ダンスには<br>アプリ本体の更新が必要です':'もういちど ひらいてね','🔧');return}
+  danceMsg('');
+  danceLoad(L.find(x=>x.id===danceS().last)||L[0]);
+  say((S.name?S.name+'、':'')+'どうがを みながら、いっしょに おどろう！');
+}
+function danceLoad(v){
+  DN.v=v;DN.loops=0;DN.playMs=0;DN.lastAt=0;DN.st=-1;DN.t=0;DN.s=v.s||0;DN.e=v.e||0;
+  danceS().last=v.id;save();
+  $('#dance-title').textContent='💃 '+(v.name||'おどろう');
+  danceMsg('');
+  dpost({cmd:'load',vid:v.vid,s:v.s||0,e:v.e||0,z:v.z||1,x:v.x||0,y:v.y||0,rate:DN.rate,play:false});
+  renderDancePick();danceProg(0);danceUI();
+}
+function renderDancePick(){
+  const box=$('#dance-pick'),L=danceList();box.innerHTML='';box.hidden=L.length<2;if(L.length<2)return;
+  L.forEach(v=>{const b=document.createElement('button');b.className='dpk'+(DN.v&&DN.v.id===v.id?' on':'');
+    const im=document.createElement('img');im.alt='';im.src=ytThumb(v.vid);im.onerror=()=>{im.style.visibility='hidden'};
+    const n=document.createElement('span');n.textContent=v.name||'おどろう';b.append(im,n);
+    b.onclick=()=>{if(DN.v&&DN.v.id===v.id)return;DN.cleared=false;danceLoad(v);say(v.name||'')};box.appendChild(b)});
+}
+function renderDanceSpeeds(){
+  const box=$('#dance-speeds');box.innerHTML='';
+  DANCE_RATES.forEach(([r,ic,lb])=>{const b=document.createElement('button');b.className='dsp'+(DN.rate===r?' on':'');
+    b.innerHTML='<span class="di">'+ic+'</span>'+lb;
+    b.onclick=()=>{DN.rate=r;dpost({cmd:'rate',r});renderDanceSpeeds();say(lb,true)};box.appendChild(b)});
+}
+function danceNeedMs(){const seg=Math.max(0,(DN.e||0)-(DN.s||0));return Math.max(5000,seg*500)}
+function danceProg(p){p=Math.max(0,Math.min(1,p||0));$('#dance-bar').style.width=(p*100)+'%';$('#dance-run').style.left='calc('+(p*100)+'% + '+Math.round((0.5-p)*32)+'px)'}
+function danceUI(){
+  const on=DN.st===1||DN.st===3,need=danceS().need,n=DN.loops;
+  $('#dance-play-i').textContent=on?'⏸':'▶';$('#dance-play-t').textContent=on?'とめる':(DN.st===2?'つづける':'はじめる');
+  $('#dance-play').disabled=$('#dance-re').disabled=!DN.v||!DN.fr;
+  $('#dance-loops').innerHTML=DN.v?'⭐'.repeat(Math.min(n,need))+'☆'.repeat(Math.max(0,need-n))+(n>need?'<small>＋'+(n-need)+'</small>':'')+(n?'<small>'+n+'かい おどれたよ</small>':''):'';
+  danceDoneUI();
+}
+function danceDoneUI(){
+  const ok=!!DN.v&&!DN.cleared&&DN.playMs>=danceNeedMs();
+  $('#dance-done').disabled=!ok;
+  $('#dance-hint').textContent=!DN.v?'':DN.cleared?'':ok?'さいごまで おどるか、「できた！」を おしてね':'すこし おどると「できた！」が おせるよ';
+}
+function dancePop(t){const st=$('#dance-stage'),d=document.createElement('div');d.className='dpop';d.textContent=t;st.appendChild(d);setTimeout(()=>d.remove(),1500)}
+function danceKidEv(m){
+  if(m.ev==='time'){
+    const now=Date.now();
+    if(m.st===1){if(DN.lastAt)DN.playMs+=Math.min(400,now-DN.lastAt);DN.lastAt=now}else DN.lastAt=0;
+    DN.t=m.t;DN.s=m.s;DN.e=m.e;
+    if(m.e>m.s)danceProg((m.t-m.s)/(m.e-m.s));
+    danceDoneUI();
+  }else if(m.ev==='state'){
+    DN.st=m.st;if(m.st!==1)DN.lastAt=0;danceUI();
+  }else if(m.ev==='loop'){
+    DN.loops=m.n;chime();danceUI();
+    if(!DN.cleared&&DN.loops>=danceS().need)danceClear('loop');
+    else{dancePop(['じょうず！','いいね！','すごい！'][rnd(3)]);say('じょうず！ もう いっかい！',true)}
+  }else if(m.ev==='error'){
+    const E=DANCE_ERR[m.code]||['どうがが うまく うごかないよ','再生できませんでした（コード '+String(m.code).replace(/[^\w]/g,'')+'）'];
+    danceMsg(E[0]+'<br><small style="font-size:15px">おうちのひとへ：'+E[1]+'</small>','🙈');
+  }
+}
+function danceClear(how){
+  if(DN.cleared)return;DN.cleared=true;danceDoneUI();
+  dpost({cmd:'pause'});chime(2);confetti();dancePop(how==='loop'?'おどりきったね！':'できたね！');
+  say((S.name?S.name+'、':'')+(how==='loop'?'さいごまで おどりきったね！':'できたね！ じょうずに おどれたね'),true);
+  const n=DN.loops;
+  setTimeout(()=>{if(DN.view==='dance')finish('dance',how==='loop'?n+'かい おどれたね！':'じょうずに おどれたね！')},1700);
+}
+$('#dance-play').onclick=()=>{if(!DN.fr||!DN.v)return;if(DN.st===1||DN.st===3){dpost({cmd:'pause'})}else{DN.st=3;danceUI();dpost({cmd:'play'})}};
+$('#dance-re').onclick=()=>{if(!DN.fr||!DN.v)return;dpost({cmd:'restart'});danceProg(0)};
+$('#dance-done').onclick=()=>{if($('#dance-done').disabled)return;danceClear('done')};
+
+/* おうちのひと：ダンス動画の とうろく・ちょうせい（PIN の あと） */
+function openDanceCfg(){show('dancecfg');$('#dc-need').value=danceS().need;DC.id=null;DC.cur=null;$('#dc-edit').hidden=true;dcList()}
+$('#dc-open').onclick=openDanceCfg;
+$('#dc-back').onclick=()=>backToParent();
+$('#dc-add').onclick=()=>dcEdit(null);
+$('#dc-need').onchange=e=>{const v=Math.min(10,Math.max(1,parseInt(e.target.value)||1));danceS().need=v;e.target.value=v;save()};
+function dcList(){
+  const box=$('#dc-list'),L=danceS().list;box.innerHTML='';
+  if(!L.length){const p=document.createElement('div');p.className='small';p.textContent='まだ動画がありません。「＋ 動画を追加」から YouTube の URL を入れてください。登録すると、子どものホームに「おどろう」が出ます。';box.appendChild(p)}
+  L.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='dcrow'+(DC.id===v.id?' on':'');
+    const im=document.createElement('img');im.alt='';im.src=ytThumb(v.vid);im.onerror=()=>{im.style.visibility='hidden'};
+    const t=document.createElement('span');const n=document.createElement('b');n.textContent=v.name||'（名前なし）';
+    const sm=document.createElement('small');sm.textContent=fmtSec(v.s||0)+' 〜 '+(v.e?fmtSec(v.e):'最後')+'　ズーム '+(+v.z||1).toFixed(2);
+    t.append(n,sm);b.append(im,t);b.onclick=()=>dcEdit(v.id);box.appendChild(b)});
+}
+function dcMsg(t){const m=$('#dc-msg');m.hidden=!t;m.textContent=t||''}
+function dcFill(){
+  const c=DC.cur;
+  $('#dc-name').value=c.name||'';$('#dc-url').value=c.url||'';$('#dc-s').value=c.s?fmtSec(c.s):'';$('#dc-e').value=c.e?fmtSec(c.e):'';
+  $('#dc-z').value=c.z;$('#dc-x').value=c.x;$('#dc-y').value=c.y;dcVals();
+}
+function dcVals(){const c=DC.cur;$('#dc-zv').textContent=(+c.z).toFixed(2)+'倍';$('#dc-xv').textContent=(c.x>0?'+':'')+c.x;$('#dc-yv').textContent=(c.y>0?'+':'')+c.y}
+function dcEdit(id){
+  const v=id?danceS().list.find(x=>x.id===id):null;
+  DC.id=v?v.id:null;DC.cur=v?Object.assign({},v):{name:'',url:'',vid:'',s:0,e:0,z:1,x:0,y:0};
+  DC.cur.z=+DC.cur.z||1;DC.cur.x=+DC.cur.x||0;DC.cur.y=+DC.cur.y||0;
+  $('#dc-edit').hidden=false;$('#dc-del').hidden=!v;$('#dc-err').textContent='';$('#dc-now').textContent='';
+  dcFill();dcList();dcPreview();
+  if(!v)$('#dc-url').focus();
+}
+function dcPreview(){
+  const c=DC.cur;if(!c)return;
+  if(!c.vid){danceLeave();dcMsg('YouTube の URL を入れると、ここに動画が出ます');return}
+  if(!DN.fr||DN.view!=='dancecfg'){
+    const r=danceMount($('#dc-stage'),'dancecfg');
+    if(r){dcMsg(r==='old'?'ダンスには、アプリ本体の更新（APK の入れ直し）が必要です':'いったん「もどる」で戻ってから、もう一度開いてください');return}
+  }
+  dcMsg('');
+  if(DC.loaded!==c.vid){DC.loaded=c.vid;DC.st=-1;dcPlayUI();dpost({cmd:'load',vid:c.vid,s:c.s,e:c.e,z:c.z,x:c.x,y:c.y,rate:1,play:false})}
+  else{dpost({cmd:'seg',s:c.s,e:c.e});dpost({cmd:'view',z:c.z,x:c.x,y:c.y})}
+}
+function dcPlayUI(){$('#dc-play').textContent=(DC.st===1||DC.st===3)?'⏸ 一時停止':'▶ 再生'}
+function dcEv(m){
+  if(m.ev==='time'){DC.t=m.t;$('#dc-now').textContent='今 '+fmtSec(m.t)+'（区間 '+fmtSec(m.s)+' 〜 '+fmtSec(m.e)+'）'}
+  else if(m.ev==='state'){DC.st=m.st;dcPlayUI()}
+  else if(m.ev==='error'){const E=DANCE_ERR[m.code];dcMsg(E?E[1]:'再生できませんでした（コード '+String(m.code).replace(/[^\w]/g,'')+'）')}
+  else if(m.ev==='ready')dcMsg('');
+}
+$('#dc-url').onchange=()=>{
+  const c=DC.cur;if(!c)return;const u=$('#dc-url').value.trim(),id=ytId(u);
+  c.url=u;$('#dc-err').textContent=id||!u?'':'YouTube の URL を読み取れませんでした（例：https://www.youtube.com/watch?v=… や https://youtu.be/…）';
+  if(id&&id!==c.vid){c.vid=id;const t=urlStart(u);if(isFinite(t)&&t>0&&!c.s){c.s=t;$('#dc-s').value=fmtSec(t)}}
+  if(!id)c.vid='';
+  dcPreview();
+};
+function dcTime(which){
+  const c=DC.cur;if(!c)return;const el=$(which==='s'?'#dc-s':'#dc-e'),t=parseSec(el.value);
+  if(!isFinite(t)||t<0){$('#dc-err').textContent='時間は「83」（秒）か「1:23」（分:秒）の形で入れてください';return}
+  $('#dc-err').textContent='';c[which]=t;el.value=t?fmtSec(t):'';dcPreview();
+}
+$('#dc-s').onchange=()=>dcTime('s');$('#dc-e').onchange=()=>dcTime('e');
+$('#dc-s-now').onclick=()=>{if(!DC.cur||!DN.fr)return;$('#dc-s').value=fmtSec(Math.floor(DC.t*10)/10);dcTime('s')};
+$('#dc-e-now').onclick=()=>{if(!DC.cur||!DN.fr)return;$('#dc-e').value=fmtSec(Math.floor(DC.t*10)/10);dcTime('e')};
+['z','x','y'].forEach(k=>{$('#dc-'+k).oninput=e=>{const c=DC.cur;if(!c)return;c[k]=+e.target.value;dcVals();dpost({cmd:'view',z:c.z,x:c.x,y:c.y})}});
+$('#dc-reset').onclick=()=>{const c=DC.cur;if(!c)return;c.z=1;c.x=0;c.y=0;dcFill();dpost({cmd:'view',z:1,x:0,y:0})};
+$('#dc-play').onclick=()=>{if(!DN.fr||DN.view!=='dancecfg')return;if(DC.st===1||DC.st===3)dpost({cmd:'pause'});else{DC.st=3;dcPlayUI();dpost({cmd:'play'})}};
+$('#dc-re').onclick=()=>{if(DN.fr&&DN.view==='dancecfg')dpost({cmd:'restart'})};
+$('#dc-save').onclick=()=>{
+  const c=DC.cur;if(!c)return;
+  c.name=$('#dc-name').value.trim().slice(0,20);
+  if(!c.vid){$('#dc-err').textContent='YouTube の URL を入れてください';return}
+  if(c.e&&c.e<=c.s+1){$('#dc-err').textContent='終了は、開始より後（1秒以上）にしてください';return}
+  const D=danceS(),o={id:DC.id||('d'+Date.now().toString(36)),name:c.name||'おどろう',url:c.url,vid:c.vid,s:+c.s||0,e:+c.e||0,z:Math.round((+c.z||1)*100)/100,x:+c.x||0,y:+c.y||0};
+  const i=D.list.findIndex(x=>x.id===o.id);if(i>=0)D.list[i]=o;else D.list.push(o);
+  DC.id=o.id;DC.cur=Object.assign({},o);save();$('#dc-del').hidden=false;$('#dc-name').value=o.name;
+  $('#dc-err').textContent='保存しました（子どものホームに「おどろう」が出ます）';dcList();
+};
+$('#dc-del').onclick=e=>armed(e.currentTarget,()=>{
+  const D=danceS();D.list=D.list.filter(x=>x.id!==DC.id);if(D.last===DC.id)D.last='';save();
+  DC.id=null;DC.cur=null;danceLeave();$('#dc-edit').hidden=true;dcList();
+});
+
+const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo,dance:startDance};
 buildMissions();
 $('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');
