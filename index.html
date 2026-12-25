@@ -960,7 +960,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
   <section id="v-abc" hidden>
     <div class="top"><button class="back" data-home>もどる</button><span class="pill" id="abc-step"></span></div>
     <div class="awrap"><div class="q"><div class="abc-big" id="abc-big"></div><div class="pic" id="abc-pic"></div><div class="word" id="abc-word"></div></div>
-    <div class="aside"><div class="abc-row" id="abc-row"></div>
+    <div class="aside"><div class="abc-row" id="abc-row"></div><div class="choices" id="abc-choices" hidden></div>
     <div class="btns">
       <button class="btn ghost" id="abc-all">▶ ABCを ぜんぶ よむ</button>
       <button class="btn ghost" id="abc-say">こえをきく</button>
@@ -1512,7 +1512,17 @@ function lvEnd(k,names){
   else{if(sessMiss>=5){o.bad++;if(o.bad>=2&&o.lv>0){o.lv--;o.bad=0}}else o.bad=0;if(sessMiss<=3&&!top)msg='もうすこし！ 9もん できたら レベル アップ'}
   save();return msg;
 }
-function qDone(){if(!Q)return;rec(Q.game,Q.item,Q.miss===0,Date.now()-Q.t,Q.miss,Q.lv,Q.hint);Q=null}
+// いまの 1かいぶん（はじめる たびに 0 から）。あわてて てきとうに おした かいは スタンプを ださない（2026-12-25）。
+// ・1かいで せいかいが 10もん ちゅう 6もん みまん（2たくは 8もん みまん） かつ ・といた じかんが 2ふん みまん の とき だけ。
+//   ゆっくり かんがえて まちがえた かいは、いままで どおり スタンプを だす。なぞり書きは あてずっぽうが できないので みない
+let RUN={n:0,ok:0,ms:0};
+const RUN_FREE=['hira','kata','num'];
+function runHasty(key){
+  if(RUN_FREE.includes(key)||RUN.n<5)return false;
+  const two=key==='compare'||(key==='migi'&&!((S.lv||{}).migi||{}).lv);
+  return RUN.ok/RUN.n<(two?.8:.6)&&RUN.ms<120000;
+}
+function qDone(){if(!Q)return;RUN.n++;if(!Q.miss)RUN.ok++;RUN.ms+=Date.now()-Q.t;rec(Q.game,Q.item,Q.miss===0,Date.now()-Q.t,Q.miss,Q.lv,Q.hint);Q=null}
 const CHEERS=['がんばって！','いいね！','すごい！','よくやったね！','てんさい！','その ちょうし！','かんぺき！','じょうず！'];
 const WHO=['がんばれ！','ファイト！','できるよ！','だいじょうぶ！'];
 const cheerText=()=>CHEERS[rnd(CHEERS.length)];
@@ -1860,16 +1870,16 @@ function buildMissions(){
   });
 }
 /* きょうの おすすめ：もじ・かず・あそび から 1つずつ。しばらく やっていないもの、あまり やっていないものが でやすい */
-const PICK_GROUPS=[['hira','kata','num','kotoba','abc','eigo'],['count','math','shop','tokei','migi','kimari','howmany','compare'],['memory','nakama','nurie','trace','react','kokki','robot','doubutsu']];
+const PICK_GROUPS=[['hira','kata','num','kotoba','abc','eigo'],['count','math','shop','tokei','migi','kimari','howmany','compare'],['memory','nakama','nurie','trace','kokki','robot','doubutsu']];
 function pickScore(k){
   const t=S.last&&S.last[k],days=t?Math.min(14,(Date.now()-t)/864e5):14;
   return days*10-Math.min(10,(S.plays&&S.plays[k])|0)+Math.random()*12;
 }
 function curPicks(){
-  if(!S.picks||S.picks.day!==today()||!Array.isArray(S.picks.list)||S.picks.list.length<3||S.picks.list.some(k=>!MISSIONS.some(m=>m.k===k))){
+  if(!S.picks||S.picks.day!==today()||!Array.isArray(S.picks.list)||S.picks.list.length<3||S.picks.list.some(k=>!PICK_GROUPS.some(g=>g.includes(k)))){
     const used=new Set(),best=ks=>ks.filter(k=>!used.has(k)).sort((a,b)=>pickScore(b)-pickScore(a))[0];
     PICK_GROUPS.forEach(g=>{const k=best(g);if(k)used.add(k)});
-    S.picks={day:today(),list:[...used],bonus:false};save();
+    S.picks={day:today(),list:[...used],bonus:!!(S.picks&&S.picks.day===today()&&S.picks.bonus)};save();
   }
   return S.picks.list;
 }
@@ -1889,7 +1899,7 @@ function renderHome(){
     const el=$('#m-'+m.k),inCard=cardList().some(x=>x.k===m.k),dayK=dayStamped(m.k)&&!inCard;
     el.classList.remove('done');el.classList.toggle('stamped',inCard);el.classList.toggle('rec',cur.includes(m.k));
     el.classList.toggle('today',dayK);el.classList.toggle('hungry',petHungry(m.k));
-    el.querySelector('.st').textContent=inCard?'✓ スタンプ':(full||dayK)?'れんしゅう':'スタンプ'+(cur.includes(m.k)?' ⭐':'');
+    el.querySelector('.st').textContent=inCard?'✓ スタンプ':NOSTAMP_K.includes(m.k)?'あそび':(full||dayK)?'れんしゅう':'スタンプ'+(cur.includes(m.k)?' ⭐':'');
     try{const pn=petNow(m.k),im=el.querySelector('.glyph.pet img');
       if(pn&&im){if(!S.pet[m.k]){S.pet[m.k]={a:pn.a,st:pn.st,f:pn.f,p:pn.p};petSeed=1;if(pn.st>=4)petHouseAdd(pn.a,pn.n,m.k);if(m.k==='math'&&pn.a==='kuma')petHouseAdd('usagi','うさぎ','math')}const u=petImg(pn.a,pn.st);if(im.getAttribute('src')!==u)im.src=u;petRing(el.querySelector('.rf'),pn.f,pn.st>=4)}}catch(e){}
   });
@@ -1991,6 +2001,8 @@ $('#ci-ok').onclick=()=>{$('#card-intro').hidden=true;$('#card-intro').dataset.t
 $('#ci-again').onclick=()=>{introTimer=introTimer||1;S.cardIntro=0;save();show('home');renderHome();cardIntro()};
 // あそびの ゲーム（スタンプは カード 1まいに 1つまで）
 const PLAY_K=['nurie','trace','react','memory','dance'];
+// スタンプの でない ゲーム（おすだけで おわるので、チケットの ぬけみちに なる）
+const NOSTAMP_K=['react'];
 function finish(key,extra){
   const hungry=petHungry(key);
   S.dayStamp=(S.dayStamp&&S.dayStamp.day===today()&&Array.isArray(S.dayStamp.ks))?S.dayStamp:{day:today(),ks:[]};
@@ -2011,7 +2023,10 @@ function finish(key,extra){
   // スタンプカード：おなじ ゲームは 1まいに 1つだけ。2かいめは れんしゅう（きろくと レベルは そのまま）
   let card=cardList(),pop=-1,prize=null,cardSay='';
   const room=Math.max(0,S.cap*60-S.earned);
-  if(card.some(x=>x.k===key)){msg='れんしゅう できたね！';cardSay='れんしゅう できたね。スタンプは ちがう ゲームで あつめよう';}
+  const hasty=runHasty(key);
+  if(NOSTAMP_K.includes(key)){msg='あそびの ゲームだよ（スタンプは ないよ）';cardSay='この ゲームは あそびだから、スタンプは ないよ'}
+  else if(hasty){msg='もういちど ゆっくり やると、スタンプが もらえるよ';cardSay='こんどは ゆっくり かんがえて やってみよう。スタンプが もらえるよ'}
+  else if(card.some(x=>x.k===key)){msg='れんしゅう できたね！';cardSay='れんしゅう できたね。スタンプは ちがう ゲームで あつめよう';}
   else if(S.dayStamp.ks.includes(key)){msg='この ゲームの スタンプは、きょうは もう もらったよ';cardSay='この ゲームの スタンプは、きょうは もう もらったよ。ちがう ゲームで あつめよう'}
   else if(PLAY_K.includes(key)&&card.some(x=>PLAY_K.includes(x.k))){msg='あそびの スタンプは 1まいに 1つまで';cardSay='あそびの スタンプは、1まいに ひとつまで。べんきょうの ゲームで あつめよう'}
   else if(room<=0){msg='きょうの チケットは もう いっぱい！';cardSay='きょうの チケットは もう いっぱい'}
@@ -2027,9 +2042,11 @@ function finish(key,extra){
     // シールちょうは やめて、そだつ どうぶつに した（2026-11-07）
   }
   let petR=null;try{petR=petFeed(key,hungry)}catch(e){}
+  if(!S.pass||S.pass.day!==today())S.pass={day:today(),ks:[]};
+  if(!hasty&&!S.pass.ks.includes(key))S.pass.ks.push(key);
   // ⭐おすすめ3つを ぜんぶ やった日は、かならず ボーナス（1日の上限とは べつ）
   let rb='';
-  {const cur=curPicks();if(S.rBonus>0&&!S.picks.bonus&&cur.includes(key)&&cur.every(k=>S.done[k])){S.picks.bonus=true;S.sec+=S.rBonus*60;rb='⭐おすすめ ぜんぶ クリア！ ボーナス +'+S.rBonus+'ふん'}}
+  {const cur=curPicks();if(S.rBonus>0&&!S.picks.bonus&&cur.includes(key)&&cur.every(k=>S.pass.ks.includes(k))){S.picks.bonus=true;S.sec+=S.rBonus*60;rb='⭐おすすめ ぜんぶ クリア！ ボーナス +'+S.rBonus+'ふん'}}
   save();
   $('#res-msg').textContent=msg;{const rc=$('#res-card'),shown=prize||(pop>=0?card:null);rc.hidden=!shown;if(shown){rc.innerHTML=cardHTML(shown,pop);if(prize)setTimeout(()=>{const c=rc.querySelector('.cprize');if(c){c.classList.add('open');c.firstChild.textContent='🎟️'}},800)}}$('#res-lucky').textContent=[lucky,rb].filter(Boolean).join('　');$('#res-sticker').innerHTML=stk;$('#res-sub').textContent=extra||(S.streak>1?'れんぞく '+S.streak+' にち！':'');
   const ct=renderCheer();
@@ -2049,13 +2066,14 @@ function startCount(){
   shuffle(Array.from({length:10},(_,i)=>base+1+i)).forEach(n=>{
     const b=document.createElement('button');b.className='num';b.textContent=n;b.style.setProperty('--nb','var(--c'+(1+n%6)+')');
     b.onclick=()=>{
-      if(n===next){b.classList.add('ok');b.disabled=true;chime();sayNum(n);next++;
+      if(n===next){b.classList.add('ok');b.disabled=true;chime();sayNum(n);qDone();next++;
+        if(next<=base+10)qStart('count',next);
         if(next>base+10){setTimeout(()=>finish('count'),700)}else{$('#count-next').textContent=next;$('#count-ja').textContent=numToJa(next)}}
-      else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);sayNum(next)}
+      else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);qMiss();sayNum(next)}
     };
     g.appendChild(b);
   });
-  sayNum(next);
+  qStart('count',next);sayNum(next);
 }
 
 /* ---- kana (stroke order animation + tracing) ---- */
@@ -3955,7 +3973,10 @@ $('#gr-open').onclick=openGrowth;$('#gr-back').onclick=backToParent;
 
 /* ---- ABC ---- */
 let aList=[],aStep=0,aTimers=[];
+let aAsk=false;
+function abcMode(ask){aAsk=ask;$('#abc-row').hidden=$('#abc-all').hidden=$('#abc-next').hidden=ask;$('#abc-choices').hidden=!ask}
 function showAbc(){
+  abcMode(false);
   const [L,r,w,g,en]=aList[aStep];
   $('#abc-step').textContent=(aStep+1)+' / '+QN;
   $('#abc-big').textContent=L+' '+L.toLowerCase();
@@ -3968,8 +3989,27 @@ function startAbc(){
   show('abc');cancelAnim=stopAbcAll;showAbc();
 }
 function stopAbcAll(){aTimers.forEach(clearTimeout);aTimers=[]}
+// みた あとに、おとを きいて おなじ もじを えらぶ（「つぎへ」を おすだけでは おわらない）
+const abcSound=x=>AIV()?x[0]+', '+x[4]+'.':x[1]+'。'+x[2];
+function askAbc(){
+  const x=aList[aStep],box=$('#abc-choices');abcMode(true);
+  $('#abc-big').textContent='👂';$('#abc-pic').textContent='';$('#abc-word').textContent='きこえた もじは どれかな？';
+  box.innerHTML='';box.style.pointerEvents='';qStart('abc',x[0],0);
+  const others=shuffle(ABC.filter(y=>y[0]!==x[0])).slice(0,2);
+  shuffle([x,...others]).forEach(o=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=o[0];b.style.setProperty('--bc','var(--c'+(1+rnd(6))+')');
+    b.onclick=()=>{
+      if(o===x){b.classList.add('good');box.style.pointerEvents='none';chime();combo();
+        $('#abc-big').textContent=x[0]+' '+x[0].toLowerCase();$('#abc-pic').textContent=x[3];$('#abc-word').textContent=x[0]+' … '+x[4];
+        const st=aStep;setTimeout(()=>{if($('#v-abc').hidden||!aAsk||aStep!==st)return;aStep++;if(aStep>=QN)finish('abc');else if(!midBreak('abc',aStep,showAbc))showAbc()},1300)}
+      else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);say(oshii())}
+    };
+    box.appendChild(b);
+  });
+  say('きこえた もじは どれかな。');say(abcSound(x));
+}
 $('#abc-say').onclick=()=>{const x=aList[aStep];say(AIV()?x[0]+', '+x[4]+'.':x[1]+'。'+x[2],true)};
-$('#abc-next').onclick=()=>{stopAbcAll();aStep++;if(aStep>=QN)finish('abc');else if(!midBreak('abc',aStep,showAbc))showAbc()};
+$('#abc-next').onclick=()=>{stopAbcAll();askAbc()};
 $('#abc-all').onclick=()=>{
   stopAbcAll();
   ABC.forEach((x,i)=>aTimers.push(setTimeout(()=>{
@@ -5171,6 +5211,7 @@ $('#dc-del').onclick=e=>armed(e.currentTarget,()=>{
 });
 
 const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo,dance:startDance};
+for(const k in START){const f=START[k];START[k]=()=>{RUN={n:0,ok:0,ms:0};f()}}
 buildMissions();
 $('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');
