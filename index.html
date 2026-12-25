@@ -1306,6 +1306,8 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
         <div class="small" id="bk-msg"></div>
       </div>
       <div class="row" style="flex-wrap:wrap;justify-content:flex-start"><button class="btn ghost" id="app-mgr-btn" hidden>勉強アプリ・ごほうびアプリを選ぶ</button></div>
+      <div id="lock-box" hidden><label style="flex-direction:row;align-items:center;gap:8px;justify-content:flex-start"><input type="checkbox" id="set-lock" style="width:auto"> 登録していないアプリは開けないようにする</label>
+        <p style="font-size:14px;color:var(--muted);margin:4px 0">上の一覧で「使わない」のアプリは、開くとホームに戻ります。カメラや写真など、使わせたいものは「いつでも使える」にしてください。時計（目覚まし）と電話は止めません。設定・ストアを開いてから15分間は、保護者のために止めません。見守り機能がオンのときに働きます。</p></div>
       <div id="app-mgr" class="mgr" hidden></div>
       <label id="app-row" hidden>使う動画アプリ<select id="set-app"><option value="kids">YouTube Kids（おすすめ）</option><option value="youtube">YouTube</option></select></label>
       <label>暗証番号を変える<input id="set-pin" type="password" inputmode="numeric" maxlength="8" placeholder="新しい暗証番号" autocomplete="off"></label>
@@ -1944,7 +1946,9 @@ function renderApps(){
     });
   });
 }
-function syncTicketApps(){try{window.Android.setTicketApps((S.apps||[]).filter(a=>a.t==='ticket').map(a=>a.p).join(','));window.Android.setEarnApps((S.apps||[]).filter(a=>a.t==='earn').map(a=>a.p).join(','))}catch(e){}}
+function syncTicketApps(){try{window.Android.setTicketApps((S.apps||[]).filter(a=>a.t==='ticket').map(a=>a.p).join(','));window.Android.setEarnApps((S.apps||[]).filter(a=>a.t==='earn').map(a=>a.p).join(','))}catch(e){}
+  // 登録していない アプリを 止める（本体が あたらしい ときだけ）
+  try{if(typeof window.Android.setOpenApps==='function')window.Android.setOpenApps((S.apps||[]).filter(a=>a.t==='free').map(a=>a.p).join(','),!S.lockOff)}catch(e){}}
 window.syncEarn=function(){
   rollover();
   let used=0;try{used=window.Android.takeEarnSecs()|0}catch(e){return}
@@ -1969,7 +1973,7 @@ $('#app-mgr-btn').onclick=()=>{
     {const u=appIconUrl(a.p),ic=document.createElement(u?'img':'span');ic.className='aico';if(u)ic.src=u;else ic.textContent=(a.l||'?').slice(0,1);l.appendChild(ic)}
     {const nm=document.createElement('span');nm.className='anm';nm.textContent=a.l;l.appendChild(nm)}
     const sel=document.createElement('select');
-    [['','使わない'],['free','勉強（チケット不要）'],['earn','勉強（使うとチケットがたまる）'],['ticket','ごほうび（チケットを使う）']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if((cur?cur.t:'')===v)o.selected=true;sel.appendChild(o)});
+    [['','使わない'],['free','いつでも使える（チケット不要）'],['earn','勉強（使うとチケットがたまる）'],['ticket','ごほうび（チケットを使う）']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;if((cur?cur.t:'')===v)o.selected=true;sel.appendChild(o)});
     sel.onchange=()=>{
       const old=(S.apps||[]).find(x=>x.p===a.p);
       S.apps=(S.apps||[]).filter(x=>x.p!==a.p);
@@ -4126,7 +4130,7 @@ $('#to-parent').onclick=()=>{show('parent');$('#pin-box').hidden=false;$('#paren
 $('#pin-ok').onclick=()=>{
   if($('#pin-in').value===S.pin){
     $('#pin-box').hidden=true;$('#parent-panel').hidden=false;wuInit();$('#set-per').value=S.cardMin;$('#set-cap').value=S.cap;$('#set-name').value=S.name||'';$('#set-birth').value=S.birth||'';renderParentMedia();$('#set-luck').value=S.luck;$('#set-rbonus').value=S.rBonus;$('#set-tklv').value=String(clkLv());$('#set-kmlv').value=String(kmLv());{const sel=$('#set-calc');if(!sel.options.length)CALC.forEach((L,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'：'+L[0];sel.appendChild(o)});sel.value=String(calcLv())}$('#set-rblv').value=String(rbLv());$('#set-emin').value=S.eMin;$('#set-egive').value=S.eGive;$('#earn-row1').hidden=$('#earn-row2').hidden=!(window.Android&&typeof window.Android.setEarnApps==='function');$('#set-pin').value='';
-    const nat=!!(window.Android&&typeof window.Android.openSettings==='function');$('#sys-settings').hidden=!nat;$('#app-mgr-btn').hidden=!nat;$('#sys-update').hidden=!nat;document.querySelector('[data-arm="release"]').hidden=!nat;$('#app-row').hidden=!nat;$('#sys-acc').hidden=!nat;$('#sys-clearerr').hidden=!nat;$('#sys-ads').hidden=!(window.Android&&typeof window.Android.adReport==='function');$('#sys-voice').hidden=!nat;$('#fam-pick').hidden=!nat;$('#sys-store').hidden=!nat;$('#bk-box').hidden=!nat;$('#diag-info').hidden=!nat;if(nat){try{$('#diag-info').textContent='落ちたとき・縦のアプリを開いたときの記録\n'+window.Android.diagLog()}catch(e){}try{$('#set-app').value=window.Android.getVideoApp()}catch(e){}}parentInfo();
+    const nat=!!(window.Android&&typeof window.Android.openSettings==='function');$('#sys-settings').hidden=!nat;$('#app-mgr-btn').hidden=!nat;$('#lock-box').hidden=!(window.Android&&typeof window.Android.setOpenApps==='function');$('#set-lock').checked=!S.lockOff;$('#sys-update').hidden=!nat;document.querySelector('[data-arm="release"]').hidden=!nat;$('#app-row').hidden=!nat;$('#sys-acc').hidden=!nat;$('#sys-clearerr').hidden=!nat;$('#sys-ads').hidden=!(window.Android&&typeof window.Android.adReport==='function');$('#sys-voice').hidden=!nat;$('#fam-pick').hidden=!nat;$('#sys-store').hidden=!nat;$('#bk-box').hidden=!nat;$('#diag-info').hidden=!nat;if(nat){try{$('#diag-info').textContent='落ちたとき・縦のアプリを開いたときの記録\n'+window.Android.diagLog()}catch(e){}try{$('#set-app').value=window.Android.getVideoApp()}catch(e){}}parentInfo();
   }else $('#pin-err').textContent='暗証番号が違います';
 };
 $('#set-per').onchange=e=>{const v=Math.min(60,Math.max(1,parseInt(e.target.value)||10));S.cardMin=v;e.target.value=v;save()};
@@ -5213,8 +5217,8 @@ $('#dc-del').onclick=e=>armed(e.currentTarget,()=>{
 const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo,dance:startDance};
 for(const k in START){const f=START[k];START[k]=()=>{RUN={n:0,ok:0,ms:0};f()}}
 buildMissions();
-$('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
-show('home');
+$('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-lock').onchange=e=>{S.lockOff=!e.target.checked;save();syncTicketApps()};$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
+show('home');syncTicketApps();
 refreshMedia();
 /* ---- なかみだけの こうしん（APK を いれなおさない）。本体が かわった ときだけ APK ---- */
 const WU=()=>window.Android&&typeof window.Android.webUpdCheck==='function';
