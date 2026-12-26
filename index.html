@@ -70,6 +70,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .num{background:var(--nb,var(--surface));border:3px solid var(--line);border-radius:20px;aspect-ratio:1;font-family:var(--font-display);font-size:min(9vw,44px);color:var(--on-c)}
 .num.ok{background:var(--good);border-color:var(--good);color:#fff;opacity:.9}
 .shake{animation:shake .35s}
+.listening .choices,.listening #kt-cards{opacity:.55;pointer-events:none}
+.choices,#kt-cards{transition:opacity .2s}
+.listening::after{content:'👂 よく きいてね';position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#fff;color:#16263D;font-weight:900;font-size:20px;padding:8px 18px;border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.25);pointer-events:none}
+.grew{position:fixed;left:0;right:0;margin:auto;width:fit-content;top:14%;z-index:66;background:#FFF3C4;color:#7A3E00;border:4px solid #FFB800;border-radius:24px;padding:10px 24px;font-weight:900;font-size:28px;white-space:nowrap;pointer-events:none;animation:pop2 .5s ease both}
+.grewbox{background:#FFF3C4;color:#7A3E00;border:3px solid #FFB800;border-radius:20px;padding:10px 18px;font-weight:900;font-size:22px;max-width:92%}
+.grewbox span{display:inline-block;background:#fff;border-radius:12px;padding:2px 12px;margin:6px 4px 0;font-size:26px}
 .thinking{opacity:.4;pointer-events:none;transition:opacity .15s}
 @keyframes shake{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
 
@@ -1210,6 +1216,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
         <div class="pet-txt" id="rp-txt"></div>
       </div>
       <div class="cheer" id="res-cheer" hidden></div>
+      <div class="grewbox" id="res-grew" hidden></div>
       <div id="res-msg" style="font-size:24px"></div>
       <div class="card3" id="res-card" hidden></div>
       <div class="lucky" id="res-lucky"></div>
@@ -1496,7 +1503,42 @@ function logSave(){clearTimeout(_logT);_logT=setTimeout(()=>{try{localStorage.se
 function rec(game,item,ok,ms,miss,lv,hint){LOG.push([Date.now(),game,String(item),ok?1:0,Math.round((ms||0)/100)/10,miss|0,lv|0,hint?1:0]);if(LOG.length>LOG_MAX)LOG.splice(0,LOG.length-LOG_MAX);logSave()}
 // いま といている もんだい。せいかい（combo）で のこし、まちがい（oshii）を かぞえる
 let Q=null;
-function qStart(game,item,lv){sayCut();thinkEnd();Q={game,item:String(item),lv:lv|0,t:Date.now(),miss:0,hint:0}}
+function qStart(game,item,lv){sayCut();thinkEnd();Q={game,item:String(item),lv:lv|0,t:Date.now(),miss:0,hint:0};listenOn(game)}
+// もんだいを よみおわる まで、こたえを えらべない（きかずに おして たまたま あたる のを ふせぐ・2026-12-27）。
+// こえが でない ときの ために、8びょうで かならず あける。かぞえる・なぞり書きは よむ ことが もんだいでは ないので しない
+let lisT=0;
+function listenOff(){clearInterval(lisT);lisT=0;document.body.classList.remove('listening')}
+function listenOn(game){
+  listenOff();if(['count','hira','kata','num','imi','robot'].includes(game))return;
+  document.body.classList.add('listening');const t0=Date.now(),me=Q;
+  lisT=setInterval(()=>{const d=Date.now()-t0;if(Q!==me||d>8000||(d>500&&!spk.busy&&!spk.q.length))listenOff()},100);
+}
+/* 「できるように なった」：まえに やった とき（べつの 日）は 1かいで できなかった もんだいが、きょう 1かいで、ヒントなしで できた。
+   チケットや スタンプとは べつに、じぶんが のびた ことを つたえる（2026-12-27）。もんだいの かたちが まいかい ちがう ゲームは のぞく */
+const GREW_NO=['count','imi','robot','kimari','compare'];
+const dayOf=t=>{const d=new Date(t);return d.getFullYear()*1e4+d.getMonth()*100+d.getDate()};
+function grewNow(g,item){
+  if(GREW_NO.includes(g))return false;const d=dayOf(Date.now());
+  for(let i=LOG.length-1;i>=0;i--){const r=LOG[i];if(r[1]===g&&r[2]===item)return !r[3]&&dayOf(r[0])!==d}
+  return false;
+}
+function grewList(days){
+  const last={},o=[],from=Date.now()-days*864e5;
+  for(const [t,g,i,ok,,,,h] of LOG){if(i[0]==='_'||GREW_NO.includes(g))continue;const k=g+'|'+i,p=last[k];if(p&&!p.ok&&ok&&!h&&dayOf(p.t)!==dayOf(t)&&t>=from)o.push({t,g,i});last[k]={t,ok}}
+  return o;
+}
+function grewName(g,i){
+  let m;
+  if(['hira','kata','num','kotoba','abc'].includes(g))return i;
+  if(g==='math'||g==='shop')return /^\d+[+-]\d+$/.test(i)?i.replace('+',' ＋ ').replace('-',' － '):'';
+  if(g==='howmany')return i+'こ';
+  if(g==='doubutsu'){const a=ZK.animals.find(x=>x.id===i);return a?a.ja:''}
+  if(g==='kokki')return i.replace(/^(flag|name) /,'');
+  if(g==='eigo'){const w=WORDS.find(x=>x.e===i);return w?w.g+' '+w.e:''}
+  if(g==='tokei'&&(m=i.match(/(\d+):(\d+)/)))return +m[1]+'じ'+(+m[2]?+m[2]+'ふん':'');
+  return '';
+}
+function grewPop(){const d=document.createElement('div');d.className='grew';d.textContent='🌸 できるように なったね！';document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function qMiss(){if(Q)Q.miss++}
 function qHint(){if(Q)Q.hint=1}
 // だんかいの すすみかた（どの ゲームも おなじ・2026-11-10 かえた）：10もんの うち 9もん いじょう 1かいで せいかいなら つぎへ。
@@ -1519,14 +1561,15 @@ function lvEnd(k,names){
 // いまの 1かいぶん（はじめる たびに 0 から）。あわてて てきとうに おした かいは スタンプを ださない（2026-12-25）。
 // ・1かいで せいかいが 10もん ちゅう 7もん みまん（2たくは 8もん みまん） かつ ・といた じかん（ボタンが やすむ 時間は のぞく）が 2ふん みまん の とき だけ。
 //   ゆっくり かんがえて まちがえた かいは、いままで どおり スタンプを だす。なぞり書きは あてずっぽうが できないので みない
-let RUN={n:0,ok:0,ms:0,wait:0};
+const newRun=()=>({n:0,ok:0,ms:0,wait:0,grew:[]});
+let RUN=newRun();
 const RUN_FREE=['hira','kata','num'];
 function runHasty(key){
   if(RUN_FREE.includes(key)||RUN.n<5)return false;
   const two=key==='compare'||(key==='migi'&&!((S.lv||{}).migi||{}).lv);
   return RUN.ok/RUN.n<(two?.8:.7)&&RUN.ms-RUN.wait<120000;
 }
-function qDone(){if(!Q)return;RUN.n++;if(!Q.miss)RUN.ok++;RUN.ms+=Date.now()-Q.t;rec(Q.game,Q.item,Q.miss===0,Date.now()-Q.t,Q.miss,Q.lv,Q.hint);Q=null}
+function qDone(){if(!Q)return;RUN.n++;if(!Q.miss)RUN.ok++;RUN.ms+=Date.now()-Q.t;if(!Q.miss&&!Q.hint&&grewNow(Q.game,Q.item)){RUN.grew.push([Q.game,Q.item]);grewPop()}rec(Q.game,Q.item,Q.miss===0,Date.now()-Q.t,Q.miss,Q.lv,Q.hint);Q=null}
 const CHEERS=['がんばって！','いいね！','すごい！','よくやったね！','てんさい！','その ちょうし！','かんぺき！','じょうず！'];
 const WHO=['がんばれ！','ファイト！','できるよ！','だいじょうぶ！'];
 const cheerText=()=>CHEERS[rnd(CHEERS.length)];
@@ -1642,7 +1685,7 @@ function spkRun(item){
 }
 function spkEnqueue(item,now){
   if(now){clearTimeout(spk.timer);spk.q=[];spkRun(item);return}
-  if(spk.busy){spk.q.push(item);if(spk.q.length>3)spk.q.shift();return}
+  if(spk.busy){spk.q.push(item);if(spk.q.length>5)spk.q.shift();return}
   const w=BEAT-(Date.now()-spk.last);
   if(w>0){spk.busy=true;spk.q.push(item);clearTimeout(spk.timer);spk.timer=setTimeout(()=>{const p=spk.q.shift();if(p)spkRun(p);else spk.busy=false},w)}
   else spkRun(item);
@@ -1701,7 +1744,7 @@ function inkBox(im){
   const bx=Math.floor(x0/s),by=Math.floor(y0/s);
   return {x:bx,y:by,w:Math.min(W-bx,Math.ceil((x1+1)/s)-bx),h:Math.min(H-by,Math.ceil((y1+1)/s)-by)};
 }
-function show(v){
+function show(v){listenOff();
   if(DN&&DN.view&&DN.view!==v)danceLeave();
   cancelAnim();sayCut();midDone=false;try{midClose()}catch(e){}try{demoClear();if(typeof sh==='object'&&sh)clearTimeout(sh.idleT);if(typeof rb==='object'&&rb)clearTimeout(rb.idleT)}catch(e){}
   if(v!=='albmgr'&&amUrls.length){amUrls.forEach(u=>URL.revokeObjectURL(u));amUrls=[]}
@@ -2063,8 +2106,13 @@ function finish(key,extra){
   save();
   $('#res-msg').textContent=msg;{const rc=$('#res-card'),shown=prize||(pop>=0?card:null);rc.hidden=!shown;if(shown){rc.innerHTML=cardHTML(shown,pop);if(prize)setTimeout(()=>{const c=rc.querySelector('.cprize');if(c){c.classList.add('open');c.firstChild.textContent='🎟️'}},800)}}$('#res-lucky').textContent=[lucky,rb].filter(Boolean).join('　');$('#res-sticker').innerHTML=stk;$('#res-sub').textContent=extra||(S.streak>1?'れんぞく '+S.streak+' にち！':'');
   const ct=renderCheer();
+  // でたらめに おした かいは、たまたま あたった だけかも しれないので いわない
+  const gw=hasty?[]:RUN.grew.slice(),gn=[...new Set(gw.map(([g,i])=>grewName(g,i)).filter(Boolean))].slice(0,5),gb=$('#res-grew');RUN.grew=[];
+  gb.hidden=!gw.length;document.querySelector('#v-result .mascot').style.display=gw.length?'none':'';gb.textContent='';
+  if(gw.length){gb.textContent='🌸 まえは むずかしかった もんだいが、'+gw.length+'こ できるように なったよ！';if(gn.length){const w=document.createElement('div');gn.forEach(t=>{const x=document.createElement('span');x.textContent=t;w.appendChild(x)});gb.appendChild(w)}}
   $('#res-h').textContent=S.name?S.name+'、おめでとう！':'よくできました！';
   show('result');chime(2);confetti();crackers();if(cheerVoice)sayThenVoice((S.name?S.name+'、':'')+(lucky?'ラッキー！':'')+'おめでとう。',cheerVoice);else say((S.name?S.name+'、':'')+(lucky?'ラッキー！':'')+'おめでとう。'+(ct||'よくできました')+' '+cheerText());
+  if(gw.length)say('まえは むずかしかった もんだいが、できるように なったね！ じぶんの ちからで できたね！');
   try{const pt=showPetFeed(petR);if(pt)say(pt)}catch(e){}
   if(cardSay)say(cardSay);
   if(rb)say('おすすめ ぜんぶ クリア！ ボーナス ゲット！');
@@ -3956,6 +4004,9 @@ function renderGrowth(){
   // 週末の おすすめ
   const pick=[...rows.filter(r=>r.skill==='苦手'&&(r.like==='大好き'||r.like==='よく遊ぶ')),...rows.filter(r=>r.skill==='苦手'&&!(r.like==='大好き'||r.like==='よく遊ぶ')),...rows.filter(r=>r.like==='まだ'&&GR_AGE[r.m.k])].slice(0,3);
   h+='<div class="gr-side">'+head+(pick.length?'<div class="gr-card"><h3>週末に一緒にやるなら</h3><ul class="gr-pick">'+pick.map(r=>'<li><span class="gr-gi">'+r.m.g+'</span><b>'+grEsc(r.m.n)+'</b>　'+r.note+'</li>').join('')+'</ul></div>':'')+'</div></div>';
+  // できるように なった こと（この 1しゅうかん）
+  {const G=grewList(7),by={};G.forEach(x=>{const n=grewName(x.g,x.i)||'';(by[x.g]=by[x.g]||new Set()).add(n)});
+    h+='<div class="gr-card"><h3>🌸 この1週間で、できるようになったこと'+(G.length?'（'+G.length+'問）':'')+'</h3>'+(G.length?'<ul class="gr-pick">'+Object.keys(by).map(k=>{const m=MISSIONS.find(x=>x.k===k)||{g:'',n:k},L=[...by[k]].filter(Boolean);return '<li><span class="gr-gi">'+m.g+'</span><b>'+grEsc(m.n)+'</b>　'+grEsc(L.slice(0,12).join('、')||'前にまちがえた問題')+'</li>'}).join('')+'</ul><div class="gr-note">前の日までは1回で正解できなかった問題が、別の日に1回で、ヒントなしで正解できたものです。まぐれの正解も少し混じります。「○○ができるようになったね」と声をかけてあげると喜びます。</div>':'<p class="gr-note">前にまちがえた問題が、別の日に1回で正解できると、ここに出ます。</p>')+'</div>'}
   // ゲームごと
   h+='<h3 class="gr-h">ゲームごとの様子</h3><div class="gr-games">';
   const order={'まだ':3,'最近やっていない':2};
@@ -5303,7 +5354,7 @@ $('#dc-del').onclick=e=>armed(e.currentTarget,()=>{
 });
 
 const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo,dance:startDance};
-for(const k in START){const f=START[k];START[k]=()=>{RUN={n:0,ok:0,ms:0,wait:0};f()}}
+for(const k in START){const f=START[k];START[k]=()=>{RUN=newRun();f()}}
 buildMissions();
 $('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-lock').onchange=e=>{S.lockOff=!e.target.checked;save();syncTicketApps()};$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');syncTicketApps();
