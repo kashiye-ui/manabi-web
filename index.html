@@ -70,6 +70,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .num{background:var(--nb,var(--surface));border:3px solid var(--line);border-radius:20px;aspect-ratio:1;font-family:var(--font-display);font-size:min(9vw,44px);color:var(--on-c)}
 .num.ok{background:var(--good);border-color:var(--good);color:#fff;opacity:.9}
 .shake{animation:shake .35s}
+.thinking{opacity:.4;pointer-events:none;transition:opacity .15s}
 @keyframes shake{20%{transform:translateX(-8px)}50%{transform:translateX(8px)}80%{transform:translateX(-4px)}}
 
 /* Kana */
@@ -344,6 +345,7 @@ a.btn{display:inline-block;text-decoration:none}
 .stage{position:relative;margin:0 auto;aspect-ratio:var(--ar,1);width:min(100%,calc((100vh - 235px)*var(--ar,1)));background:#fff;border-radius:18px;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #nurie-ln{pointer-events:none;mix-blend-mode:multiply}
+#nurie-hint{pointer-events:none;opacity:.75}
 #nurie-tmp{pointer-events:none;opacity:.9}
 /* えを えらぶ がめん */
 #v-erabu:not([hidden]){display:flex;flex-direction:column;height:100%}
@@ -1155,7 +1157,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
   <!-- NURIE -->
   <section id="v-nurie" class="nv" hidden>
     <div class="top"><button class="back" data-home>もどる</button><span class="pill" id="nurie-count"></span></div>
-    <div class="paper"><div class="stage" id="nurie-stage"><canvas id="nurie-cv"></canvas><canvas id="nurie-tmp"></canvas><canvas id="nurie-ln"></canvas></div></div>
+    <div class="paper"><div class="stage" id="nurie-stage"><canvas id="nurie-cv"></canvas><canvas id="nurie-tmp"></canvas><canvas id="nurie-ln"></canvas><canvas id="nurie-hint"></canvas></div></div>
     <div class="pal" id="nurie-pal"></div>
     <div class="btns">
       <button class="btn ghost" id="nurie-undo">もどす</button>
@@ -1494,7 +1496,7 @@ function logSave(){clearTimeout(_logT);_logT=setTimeout(()=>{try{localStorage.se
 function rec(game,item,ok,ms,miss,lv,hint){LOG.push([Date.now(),game,String(item),ok?1:0,Math.round((ms||0)/100)/10,miss|0,lv|0,hint?1:0]);if(LOG.length>LOG_MAX)LOG.splice(0,LOG.length-LOG_MAX);logSave()}
 // いま といている もんだい。せいかい（combo）で のこし、まちがい（oshii）を かぞえる
 let Q=null;
-function qStart(game,item,lv){sayCut();Q={game,item:String(item),lv:lv|0,t:Date.now(),miss:0,hint:0}}
+function qStart(game,item,lv){sayCut();thinkEnd();Q={game,item:String(item),lv:lv|0,t:Date.now(),miss:0,hint:0}}
 function qMiss(){if(Q)Q.miss++}
 function qHint(){if(Q)Q.hint=1}
 // だんかいの すすみかた（どの ゲームも おなじ・2026-11-10 かえた）：10もんの うち 9もん いじょう 1かいで せいかいなら つぎへ。
@@ -1515,21 +1517,28 @@ function lvEnd(k,names){
   save();return msg;
 }
 // いまの 1かいぶん（はじめる たびに 0 から）。あわてて てきとうに おした かいは スタンプを ださない（2026-12-25）。
-// ・1かいで せいかいが 10もん ちゅう 6もん みまん（2たくは 8もん みまん） かつ ・といた じかんが 2ふん みまん の とき だけ。
+// ・1かいで せいかいが 10もん ちゅう 7もん みまん（2たくは 8もん みまん） かつ ・といた じかん（ボタンが やすむ 時間は のぞく）が 2ふん みまん の とき だけ。
 //   ゆっくり かんがえて まちがえた かいは、いままで どおり スタンプを だす。なぞり書きは あてずっぽうが できないので みない
-let RUN={n:0,ok:0,ms:0};
+let RUN={n:0,ok:0,ms:0,wait:0};
 const RUN_FREE=['hira','kata','num'];
 function runHasty(key){
   if(RUN_FREE.includes(key)||RUN.n<5)return false;
   const two=key==='compare'||(key==='migi'&&!((S.lv||{}).migi||{}).lv);
-  return RUN.ok/RUN.n<(two?.8:.6)&&RUN.ms<120000;
+  return RUN.ok/RUN.n<(two?.8:.7)&&RUN.ms-RUN.wait<120000;
 }
 function qDone(){if(!Q)return;RUN.n++;if(!Q.miss)RUN.ok++;RUN.ms+=Date.now()-Q.t;rec(Q.game,Q.item,Q.miss===0,Date.now()-Q.t,Q.miss,Q.lv,Q.hint);Q=null}
 const CHEERS=['がんばって！','いいね！','すごい！','よくやったね！','てんさい！','その ちょうし！','かんぺき！','じょうず！'];
 const WHO=['がんばれ！','ファイト！','できるよ！','だいじょうぶ！'];
 const cheerText=()=>CHEERS[rnd(CHEERS.length)];
 const praiseText=(pre)=>(pre||'')+(S.name&&Math.random()<.5?S.name+'、':'')+cheerText();
-const oshii=()=>{comboN=0;qMiss();return (S.name&&Math.random()<.5?S.name+'、':'')+'おしい！ もういっかい！'};
+// まちがえたら、すこしの あいだ えらべない（あたるまで つづけて おす のを ふせぐ・2026-12-27）。1かいめ 2びょう、2かいめ からは 4びょう
+let thinkT=0;
+function think(ms){
+  document.querySelectorAll('.choices,#kt-cards,#count-grid').forEach(b=>b.classList.add('thinking'));RUN.wait+=ms;
+  clearTimeout(thinkT);thinkT=setTimeout(thinkEnd,ms);
+}
+function thinkEnd(){clearTimeout(thinkT);document.querySelectorAll('.thinking').forEach(b=>b.classList.remove('thinking'))}
+const oshii=()=>{comboN=0;qMiss();const again=!!Q&&Q.miss>=2;think(again?4000:2000);if(again)return 'よく みて、ゆっくり かんがえてね';return (S.name&&Math.random()<.5?S.name+'、':'')+'おしい！ もういっかい！'};
 /* かぞくの きりぬきが、がめんの はしから ぴょこっと でてきて おうえんする（きりぬきを さきに えらぶ） */
 let comboN=0;
 // よびかたが ファイルの なまえ（IMG_1234 など）の ままなら「おうちのひと」と よぶ
@@ -2073,7 +2082,7 @@ function startCount(){
       if(n===next){b.classList.add('ok');b.disabled=true;chime();sayNum(n);qDone();next++;
         if(next<=base+10)qStart('count',next);
         if(next>base+10){setTimeout(()=>finish('count'),700)}else{$('#count-next').textContent=next;$('#count-ja').textContent=numToJa(next)}}
-      else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);qMiss();sayNum(next)}
+      else{b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),400);qMiss();think(2000);sayNum(next)}
     };
     g.appendChild(b);
   });
@@ -2162,6 +2171,27 @@ function trMatch(u,e,lv){
   if(r<=tol&&r<f*.7)return 'dir';
   return 'no';
 }
+// ていねいさ（2026-12-27）：かたちと じゅんばんが あっていても、せんから はみだす・かきのこす・ぐちゃぐちゃなら やりなおし。
+// くらべるのは「いちばん ちかい せんまでの きょり」（109×109 の わく）。k＝ゆるさ（みて かく ときは ゆるく）。おなじ かくで なんども だめなら すこしずつ ゆるめる（1.5ばいまで）
+const NEAT_M=5.5,NEAT_P=10.5;
+const trEase=n=>n>=5?1.5:n>=3?1.25:1;
+function trSeg(p,L){let m=1e9;for(let i=1;i<L.length;i++){const a=L[i-1],b=L[i],dx=b[0]-a[0],dy=b[1]-a[1],q=dx*dx+dy*dy,t=q?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/q)):0;m=Math.min(m,Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dy*t))}return m}
+function trNeat(u,e){
+  const one=(A,B)=>{const d=A.map(p=>trSeg(p,B)).sort((x,y)=>x-y);return [d.reduce((x,y)=>x+y,0)/d.length,d[Math.floor(d.length*.9)]]};
+  const a=one(u.pts,e.pts),b=one(e.pts,u.pts);return {m:Math.max(a[0],b[0]),p:Math.max(a[1],b[1]),l:u.len/Math.max(e.len,1)};
+}
+function trIsNeat(u,e,k){
+  if(e.len<16){const a=trMid(u),b=trMid(e);return Math.hypot(a[0]-b[0],a[1]-b[1])<=9*k&&u.len<=e.len+16*k}
+  const n=trNeat(u,e);return n.m<=NEAT_M*k&&n.p<=NEAT_P*k&&n.l<=1.35*Math.max(1,k*.9);
+}
+// どれくらい ずれて いたかを のこす（きびしさを きめなおす ときに つかう。さいごの 300かくだけ・たんまつの なかだけ）
+function trNote(c,lv,u,e,ok){const n=trNeat(u,e),f=x=>Math.round(x*10)/10;S.trq=(S.trq||[]).concat([[Date.now(),c,lv,f(n.m),f(n.p),Math.round(n.l*100)/100,ok?1:0]]).slice(-300)}
+const NEAT_SAY='せんの うえを、ゆっくり ていねいに なぞってね',NEAT_SAY2='もうすこし ていねいに かこうね';
+// はみだした かくを あかく みせてから けす
+function trBad(raw){
+  const k=cv.getBoundingClientRect().width/109;trRedraw();ctx.strokeStyle='#E8505B';ctx.lineWidth=14;ctx.beginPath();raw.forEach((p,i)=>i?ctx.lineTo(p[0]*k,p[1]*k):ctx.moveTo(p[0]*k,p[1]*k));ctx.stroke();
+  const me=tr;tr.red=setTimeout(()=>{me.red=0;if(tr===me&&!drawing)trRedraw()},1100);
+}
 function trRedraw(){
   const r=cv.getBoundingClientRect(),k=r.width/109;ctx.clearRect(0,0,r.width,r.height);
   ctx.strokeStyle=cssv('--on-c');ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round';
@@ -2191,7 +2221,10 @@ function trStroke(raw){
   const u=trResample(raw);
   if(tr.lv>=3){tr.all.push(raw);return}
   const idx=tr.done.length,m=trMatch(u,tr.exp[idx],tr.lv);
-  if(m==='ok'){tr.done.push(raw);trRedraw();if(tr.done.length>=tr.exp.length)trSuccess();else trGuide(tr.done.length);return}
+  if(m==='ok'){
+    const neat=trIsNeat(u,tr.exp[idx],trEase(tr.r1));trNote(tr.c,tr.lv,u,tr.exp[idx],neat);
+    if(!neat){tr.r1++;tr.rough++;comboN=0;trBad(raw);say(NEAT_SAY,true);trGuide(idx,true);return}
+    tr.r1=0;tr.done.push(raw);trRedraw();if(tr.done.length>=tr.exp.length)trSuccess();else trGuide(tr.done.length);return}
   qMiss();tr.miss++;comboN=0;trRedraw();
   say(trWhy(u,idx,m),true);trGuide(idx,true);
 }
@@ -2204,7 +2237,13 @@ function trJudgeAll(){
   let bad=-1,why='';
   if(us.length!==E.length){why='かくすうが ちがうよ'}
   else for(let i=0;i<us.length;i++){const m=trMatch(us[i],E[i],tr.lv);if(m!=='ok'){bad=i;why=m==='dir'?KAKU[i+1]+'の むきが はんたいだよ':trWhy(us[i],i,m,E)==='じゅんばんが ちがうよ'?'じゅんばんが ちがうよ':KAKU[i+1]+'が ちがうよ';break}}
-  if(!why){tr.done=tr.all;trSuccess();return}
+  if(!why){
+    const k=(tr.lv===4?1.3:1.1)*trEase(tr.r1);let rb=-1;
+    us.forEach((u,i)=>{const ok=trIsNeat(u,E[i],k);trNote(tr.c,tr.lv,u,E[i],ok);if(!ok&&rb<0)rb=i});
+    if(rb<0){tr.done=tr.all;trSuccess();return}
+    tr.r1++;tr.rough++;comboN=0;say(NEAT_SAY2,true);trGuide(rb,true);
+    const me=tr;setTimeout(()=>{if(tr!==me||tr.ok)return;tr.all=[];trRedraw()},1400);return;
+  }
   qMiss();tr.miss++;comboN=0;say(why,true);
   trGuide(Math.max(0,bad),true);
   setTimeout(()=>{if(tr.ok)return;tr.all=[];trRedraw()},1400);
@@ -2212,7 +2251,7 @@ function trJudgeAll(){
 function trSuccess(){
   tr.ok=true;trGuide(null);chime();
   const t=S.tr[tr.c]=S.tr[tr.c]||{lv:1,ok:0};let up='';
-  if(tr.miss===0){t.ok=(t.ok|0)+1;if(t.ok>=2&&t.lv<4){t.lv++;t.ok=0;up=['','','レベル アップ！ つぎは ひかりなしで かこうね','レベル アップ！ つぎは じぶんで かこうね','レベル アップ！ つぎは おてほんを みて かこうね'][t.lv]}}
+  if(tr.miss===0&&tr.rough<2){t.ok=(t.ok|0)+1;if(t.ok>=2&&t.lv<4){t.lv++;t.ok=0;up=['','','レベル アップ！ つぎは ひかりなしで かこうね','レベル アップ！ つぎは じぶんで かこうね','レベル アップ！ つぎは おてほんを みて かこうね'][t.lv]}}
   else{t.ok=0;if(tr.miss>=3&&t.lv>1)t.lv--}
   save();
   const g=mk('text',{x:54.5,y:72,'text-anchor':'middle','font-size':70,class:'trok'});g.textContent='⭕';svg.appendChild(g);
@@ -2238,7 +2277,7 @@ function showKana(){
   const lv=trLv(c);$('#v-kana').classList.toggle('see',lv===4);
   sizeCanvas();ctx.clearRect(0,0,cv.width,cv.height);
   buildSvg(c);
-  tr={c,exp:(STROKES[c]||[]).map(trSample),done:[],all:[],cur:null,lv,miss:0,ok:false,anim:lv!==4};
+  tr={c,exp:(STROKES[c]||[]).map(trSample),done:[],all:[],cur:null,lv,miss:0,rough:0,r1:0,red:0,ok:false,anim:lv!==4};
   $('#kana-step').textContent=(kStep+1)+' / '+QN+'　'+TR_NAME[tr.lv];
   qStart(kType,c,tr.lv);
   if(lv===4){buildModel(c);buildSvg(c,true)}
@@ -2258,7 +2297,7 @@ function startKana(type){
 }
 const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 const toU=p=>{const r=cv.getBoundingClientRect();return[p[0]*109/r.width,p[1]*109/r.height]};
-cv.addEventListener('pointerdown',e=>{if(tr.ok)return;trStopAnim();drawing=true;last=pos(e);tr.cur=[toU(last)];cv.setPointerCapture(e.pointerId);ctx.fillStyle=cssv('--on-c');ctx.beginPath();ctx.arc(last[0],last[1],7,0,7);ctx.fill()});
+cv.addEventListener('pointerdown',e=>{if(tr.ok)return;trStopAnim();if(tr.red){clearTimeout(tr.red);tr.red=0;trRedraw()}drawing=true;last=pos(e);tr.cur=[toU(last)];cv.setPointerCapture(e.pointerId);ctx.fillStyle=cssv('--on-c');ctx.beginPath();ctx.arc(last[0],last[1],7,0,7);ctx.fill()});
 cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);tr.cur&&tr.cur.push(toU(p));ctx.strokeStyle=cssv('--on-c');ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();last=p});
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(!drawing)return;drawing=false;const s=tr.cur;tr.cur=null;if(s)trStroke(s)}));
 $('#kana-clear').onclick=()=>{if(kw){kwBtn('clear');return}if(tr.ok)return;trStopAnim();tr.done=[];tr.all=[];trRedraw();trGuide(0)};
@@ -2329,7 +2368,7 @@ function showWord(it){
   const v=$('#v-kana');v.classList.remove('see');v.classList.add('word');$('#kw').hidden=false;
   $('#kana-word').textContent=it.word;$('#kana-pic').textContent=it.pic;$('#kana-pic').className='pic';
   $('#kana-step').textContent=(kStep+1)+' / '+QN+'　'+HW_NAME[lv];
-  kw={w:it.word,ch:[...it.word],n:[...it.word].length,mode,lv,exp:[],done:[],all:[],cur:null,box:0,miss:0,ok:false,anim:0,k:4};
+  kw={w:it.word,ch:[...it.word],n:[...it.word].length,mode,lv,exp:[],done:[],all:[],cur:null,box:0,miss:0,rough:0,r1:0,ok:false,anim:0,k:4};
   kwFit();kwDraw();
   kw.exp=kw.ch.map(c=>(STROKES[c]||[]).map(kwSample));kw.done=kw.ch.map(()=>[]);
   kwDraw();kwRedraw();
@@ -2352,28 +2391,36 @@ function kwStroke(raw){
   const mx=raw.reduce((a,p)=>a+p[0],0)/raw.length,bi=Math.max(0,Math.min(kw.n-1,Math.floor(mx/109)));
   if(kw.mode==='copy'){kw.all.push({b:bi,raw});return}
   const b=kw.box,j=kw.done[b].length,u=trResample(raw.map(p=>[p[0]-109*b,p[1]])),m=trMatch(u,kw.exp[b][j],2);
-  if(m==='ok'){kw.done[b].push(raw);kwRedraw();if(kw.done[b].length>=kw.exp[b].length){kw.box++;if(kw.box>=kw.n)kwSuccess()}return}
+  if(m==='ok'){
+    const neat=trIsNeat(u,kw.exp[b][j],1.15*trEase(kw.r1));trNote(kw.ch[b],5,u,kw.exp[b][j],neat);
+    if(!neat){kw.r1++;kw.rough++;comboN=0;kwRedraw();say(NEAT_SAY,true);kwFlash(b,j);return}
+    kw.r1=0;kw.done[b].push(raw);kwRedraw();if(kw.done[b].length>=kw.exp[b].length){kw.box++;if(kw.box>=kw.n)kwSuccess()}return}
   qMiss();kw.miss++;comboN=0;kwRedraw();
   const why=bi!==b?'ひだりの もじから じゅんばんに かこう':m==='dir'?'むきが はんたいだよ':kw.exp[b].some((x,q)=>q!==j&&trMatch(u,x,2)==='ok')?'じゅんばんが ちがうよ':KAKU[j+1]+'は ここから かくよ';
   say(why,true);kwFlash(b,j);
 }
 function kwJudge(){
   if(!kw.all.length){say('ゆびで なぞってね',true);return}
-  let bad=-1,bj=0;
+  let bad=-1,bj=0,rough=false;
   for(let i=0;i<kw.n&&bad<0;i++){
     const mine=kw.all.filter(x=>x.b===i).map(x=>trResample(x.raw.map(p=>[p[0]-109*i,p[1]])));
     if(mine.length!==kw.exp[i].length){bad=i;break}
     const us=trNorm(mine),E=trNorm(kw.exp[i]);
-    for(let j=0;j<us.length;j++)if(trMatch(us[j],E[j],4)!=='ok'){bad=i;bj=j;break}
+    for(let j=0;j<us.length;j++){
+      if(trMatch(us[j],E[j],4)!=='ok'){bad=i;bj=j;break}
+      const ok=trIsNeat(us[j],E[j],1.35*trEase(kw.r1));trNote(kw.ch[i],6,us[j],E[j],ok);if(!ok){bad=i;bj=j;rough=true;break}
+    }
   }
   if(bad<0){kw.done=kw.ch.map((_,i)=>kw.all.filter(x=>x.b===i).map(x=>x.raw));kwSuccess();return}
-  qMiss();kw.miss++;comboN=0;say(kanaSpeech(kw.ch[bad])+'が ちがうよ',true);kwFlash(bad,bj);
+  if(rough){kw.r1++;kw.rough++;comboN=0;say(NEAT_SAY2,true)}
+  else{qMiss();kw.miss++;comboN=0;say(kanaSpeech(kw.ch[bad])+'が ちがうよ',true)}
+  kwFlash(bad,bj);
   setTimeout(()=>{if(!kw||kw.ok)return;kw.all=kw.all.filter(x=>x.b!==bad);kwRedraw()},1400);
 }
 function kwSuccess(){
   kw.ok=true;chime();
   const st=hwState();let up='';
-  if(kw.miss===0){st.ok=(st.ok|0)+1;if(st.ok>=2&&st.lv<3){st.lv++;st.ok=0;up=st.lv===2?'レベル アップ！ つぎは みっつの もじの ことばだよ':'レベル アップ！ つぎは おてほんを みて かこうね'}}
+  if(kw.miss===0&&kw.rough<2){st.ok=(st.ok|0)+1;if(st.ok>=2&&st.lv<3){st.lv++;st.ok=0;up=st.lv===2?'レベル アップ！ つぎは みっつの もじの ことばだよ':'レベル アップ！ つぎは おてほんを みて かこうね'}}
   else{st.ok=0;if(kw.miss>=3&&st.lv>0)st.lv--}
   save();kwRedraw();kwDraw();
   say('じょうずに かけたね！ '+kw.w+'。',true);if(up)say(up);combo();
@@ -4769,15 +4816,68 @@ const PICS=[
  {n:'みかん',s:'<circle class="reg" cx="100" cy="114" r="64"/><ellipse class="reg" cx="122" cy="50" rx="22" ry="9" transform="rotate(-25 122 50)"/><circle cx="100" cy="52" r="6" fill="#16263D"/><ellipse class="reg" cx="72" cy="92" rx="10" ry="18" transform="rotate(30 72 92)"/><circle cx="120" cy="96" r="2" fill="#16263D"/><circle cx="136" cy="120" r="2" fill="#16263D"/><circle cx="108" cy="142" r="2" fill="#16263D"/><circle cx="80" cy="132" r="2" fill="#16263D"/><circle cx="128" cy="150" r="2" fill="#16263D"/><circle cx="96" cy="116" r="2" fill="#16263D"/>'},
  {n:'さくらんぼ',s:'<path d="M70 116Q84 64 112 40M134 124Q124 72 112 40" fill="none" stroke="#16263D" stroke-width="4" stroke-linecap="round"/><ellipse class="reg" cx="138" cy="40" rx="24" ry="11" transform="rotate(-20 138 40)"/><circle class="reg" cx="68" cy="142" r="30"/><circle class="reg" cx="134" cy="150" r="30"/><ellipse class="reg" cx="56" cy="132" rx="6" ry="10" transform="rotate(30 56 132)"/><ellipse class="reg" cx="122" cy="140" rx="6" ry="10" transform="rotate(30 122 140)"/>'},
 ];
-const NG=40; // ぬった ところを はかる マス（40×40）
-let nIdx=0,nCol=0,nTok=0,nSize=0,penSeen=false,cells=new Uint8Array(NG*NG),cellN=0,hist=[],crDown=false,lastP=null,nIn=null,nInN=1,nInHit=0,nT0=0;
+let nIdx=0,nCol=0,nTok=0,nSize=0,penSeen=false,hist=[],crDown=false,lastP=null,nT0=0;
 const SIZES=[['ほそい',14],['ふつう',28],['ふとい',50]];
 const nurieAll=()=>PICS.length+SZ.nurie.length+CUSTOM.length;
 const nName=()=>nIdx<PICS.length?PICS[nIdx].n:nIdx<PICS.length+SZ.nurie.length?(SZ.nurie[nIdx-PICS.length].n||'ぬりえ'):'ぬりえ '+(nIdx-PICS.length-SZ.nurie.length+1);
 // えの なか（そとの しろい ところを のぞく）の うち、ぬった わりあい
-const pct=()=>Math.min(100,Math.round(nInHit/nInN*100));
+// 2026-12-27：ペンの さきが ふれた マスでは なく、ほんとうに いろが ついた ひろさで はかる（けしごむ・もどす で へる）。
+// あわせて、そとへの はみだし（はいけいを ひろく ぬった ときは はみだしに しない）と、つかった いろの かずも みる
+const NQ=240,N_COV=70,N_OUT=.12,N_COL=2,N_MES=.15;
+let nMask=null,nReg=null,nMes=null,nPath=[],nQ={cov:0,out:0,cols:0,mes:0},nBack=0,nHintT=0;
+const pct=()=>nQ.cov;
+function nurieMask(ln){
+  const c=document.createElement('canvas');c.width=c.height=NQ;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(ln,0,0,NQ,NQ);const d=x.getImageData(0,0,NQ,NQ).data,N=NQ*NQ,line=new Uint8Array(N),out=new Uint8Array(N),st=[];
+  for(let i=0;i<N;i++)if(d[4*i]<235)line[i]=1;
+  const go=j=>{if(!line[j]&&!out[j]){out[j]=1;st.push(j)}};
+  // しゃしんや キャラクターの えは、からだが かみの はしで きれて いるので、よすみ だけを「そと」の はじまりに する
+  if(nIdx<PICS.length)for(let i=0;i<NQ;i++){go(i);go((NQ-1)*NQ+i);go(i*NQ);go(i*NQ+NQ-1)}
+  else [0,NQ-1,(NQ-1)*NQ,NQ*NQ-1].forEach(go);
+  while(st.length){const j=st.pop(),a=j%NQ;if(a)go(j-1);if(a<NQ-1)go(j+1);if(j>=NQ)go(j-NQ);if(j<N-NQ)go(j+NQ)}
+  // 0＝せん、1＝なか、2＝そと、3＝せんの すぐ そと（ちいさな はみだしは みのがす）
+  const m=new Uint8Array(N);let inn=0;
+  for(let i=0;i<N;i++){if(line[i])continue;if(!out[i]){m[i]=1;inn++;continue}
+    m[i]=2;const y=Math.floor(i/NQ),a=i%NQ;for(let q=-5;q<=5&&m[i]===2;q++)for(let w=-5;w<=5;w++){const yy=y+q,xx=a+w;if(yy>=0&&xx>=0&&yy<NQ&&xx<NQ&&line[yy*NQ+xx]){m[i]=3;break}}}
+  if(inn<N*.15)for(let i=0;i<N;i++)if(!line[i])m[i]=1; // せんが とじて いない えは ぜんぶを えと みる
+  nMask=m;nMes=new Uint8Array(N);nPath=[];
+  // せんで くぎられた ばしょごとに ばんごうを つける（せんを こえて ぬった ところを みつける ため）
+  nReg=new Int16Array(N);let id=0;
+  for(let i=0;i<N;i++){if(line[i]||nReg[i])continue;id++;nReg[i]=id;st.push(i);
+    while(st.length){const j=st.pop(),a=j%NQ;for(const k of [a?j-1:-1,a<NQ-1?j+1:-1,j-NQ,j+NQ])if(k>=0&&k<N&&!line[k]&&!nReg[k]){nReg[k]=id;st.push(k)}}}
+}
+// ひとふでが いちばん ながく いた ばしょの ほかへ はいった ところを「せんを こえた」と する。あとから ていねいに ぬりなおせば きえる
+function nurieStroke(){
+  const P=nPath;nPath=[];if(!nMask||!P.length)return;
+  const rad=nCol===-1?SIZES[nSize][1]*1.2:SIZES[nSize][1]/2,rx=rad/1000*NQ,ry=rx*cvE.width/cvE.height,Q=[P[0]],cnt={};
+  for(let i=1;i<P.length;i++){const [a,b]=P[i-1],[c,d]=P[i],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)));for(let k=1;k<=n;k++)Q.push([a+(c-a)*k/n,b+(d-b)*k/n])}
+  for(const [x,y] of Q){const i=Math.min(NQ-1,Math.max(0,y|0))*NQ+Math.min(NQ-1,Math.max(0,x|0));if(nReg[i])cnt[nReg[i]]=(cnt[nReg[i]]||0)+1}
+  let main=0,b=0;for(const k in cnt)if(cnt[k]>b){b=cnt[k];main=+k}
+  for(const [x,y] of Q)for(let yy=Math.max(0,Math.floor(y-ry));yy<=Math.min(NQ-1,y+ry);yy++)for(let xx=Math.max(0,Math.floor(x-rx));xx<=Math.min(NQ-1,x+rx);xx++){
+    const i=yy*NQ+xx;if(nMask[i]===1&&((xx-x)/rx)**2+((yy-y)/ry)**2<=1)nMes[i]=nCol!==-1&&main&&nReg[i]!==main?1:0}
+}
+const NRGB=NCOL.map(c=>[1,3,5].map(i=>parseInt(c[1].substr(i,2),16)));
+let nPx=null;
+function nurieMeasure(full){
+  if(!nMask){nQ={cov:0,out:0,cols:0,mes:0};return}
+  const c=document.createElement('canvas');c.width=c.height=NQ;const x=c.getContext('2d',{willReadFrequently:true});
+  x.imageSmoothingQuality='high';x.drawImage(cvE,0,0,NQ,NQ);const d=nPx=x.getImageData(0,0,NQ,NQ).data;
+  let inn=0,hit=0,on=0,oh=0,mes=0;const col=NCOL.map(()=>0);
+  for(let i=0;i<NQ*NQ;i++){const m=nMask[i],p=d[4*i+3]>90;
+    if(m===1){inn++;if(p){hit++;mes+=nMes[i];if(!full)continue;let b=0,bd=1e9;for(let k=0;k<NRGB.length;k++){const q=NRGB[k],e=Math.abs(q[0]-d[4*i])+Math.abs(q[1]-d[4*i+1])+Math.abs(q[2]-d[4*i+2]);if(e<bd){bd=e;b=k}}col[b]++}}
+    else if(m===2){on++;if(p)oh++}}
+  nQ={cov:Math.min(100,Math.round(hit/Math.max(1,inn)*100)),out:on&&oh/on<.6?oh/Math.max(1,oh+hit):0,cols:col.filter(v=>v>hit*.02&&v>60).length,mes:mes/Math.max(1,hit)};
+}
+// ぬれて いない ところ（きいろ）・はみだした ところ（しましま）を 3びょう みせる
+function nurieHint(kind){
+  const h=$('#nurie-hint'),c=document.createElement('canvas');c.width=c.height=NQ;const x=c.getContext('2d'),im=x.createImageData(NQ,NQ);
+  for(let i=0;i<NQ*NQ;i++){const p=nPx&&nPx[4*i+3]>90;if(kind==='out'?nMask[i]===2&&p:kind==='mes'?nMes[i]&&p:nMask[i]===1&&!p)im.data.set(kind==='in'?[255,205,40,255]:(i%NQ+Math.floor(i/NQ))%12<6?[22,38,61,255]:[255,255,255,255],4*i)}
+  x.putImageData(im,0,0);h.width=cvE.width;h.height=cvE.height;h.getContext('2d').drawImage(c,0,0,h.width,h.height);
+  clearTimeout(nHintT);nHintT=setTimeout(nurieHintOff,3000);
+}
+function nurieHintOff(){clearTimeout(nHintT);const h=$('#nurie-hint');h.getContext('2d').clearRect(0,0,h.width,h.height)}
 const nurieMin=()=>nT0?(Date.now()-nT0)/1000:0;
-function updNurie(){$('#nurie-count').textContent=nName()+'  ぬった '+pct()+'% / 60%'}
+function updNurie(){$('#nurie-count').textContent=nName()+'  ぬった '+pct()+'% / '+N_COV+'%'}
 function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
 function picSvgUrl(p){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="1000" height="1000"><style>.reg{fill:#fff;stroke:#16263D;stroke-width:3;stroke-linejoin:round}</style>'+p.s+'</svg>')}
 function nurieList(){return [...PICS.map(p=>({n:p.n,u:picSvgUrl(p)})),...SZ.nurie.map(p=>({n:p.n,u:'sozai/'+p.f})),...CUSTOM.map((c,i)=>({n:'ぬりえ '+(i+1),u:blobUrl(c.blob)}))]}
@@ -4799,11 +4899,11 @@ async function setLines(tok){
   cv.width=ln.width=tmp.width=w;cv.height=ln.height=tmp.height=h2;crPat={};st.style.setProperty('--ar',w/h2);
   ORI.nurie=picOri(w/h2);if(!$('#v-nurie').hidden)setOri(ORI.nurie);
   const lx=ln.getContext('2d');lx.clearRect(0,0,w,h2);lx.fillStyle='#fff';lx.fillRect(0,0,w,h2);lx.drawImage(im,b.x,b.y,b.w,b.h,0,0,w,h2);
-  nurieInside(ln);
+  nurieMask(ln);
   cv.getContext('2d').clearRect(0,0,w,h2);
 }
 function drawNurie(){
-  const tok=++nTok;cells=new Uint8Array(NG*NG);cellN=0;nInHit=0;nT0=0;nIn=null;nInN=1;hist=[];updNurie();
+  const tok=++nTok;nT0=0;nMask=null;nBack=0;nQ={cov:0,out:0,cols:0,mes:0};hist=[];nurieHintOff();updNurie();
   setLines(tok).catch(()=>say('この えは ひらけませんでした'));
 }
 function cpos(e){const cv=$('#nurie-cv'),r=cv.getBoundingClientRect();return [(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
@@ -4816,24 +4916,7 @@ function crPattern(c,col){
   for(let k=0;k<260;k++){x.globalAlpha=.25+Math.random()*.5;x.beginPath();x.arc(Math.random()*96,Math.random()*96,.6+Math.random()*1.6,0,7);x.fill()}
   return crPat[col]=c.createPattern(t,'repeat');
 }
-// えの「なか」の マス：せんの マスと、そとから しろい ところを たどって いけない マス
-function nurieInside(ln){
-  const c=document.createElement('canvas');c.width=c.height=NG*3;const x=c.getContext('2d',{willReadFrequently:true});
-  x.drawImage(ln,0,0,NG*3,NG*3);const d=x.getImageData(0,0,NG*3,NG*3).data,line=new Uint8Array(NG*NG);
-  for(let y=0;y<NG*3;y++)for(let xx=0;xx<NG*3;xx++){const k=4*(y*NG*3+xx);if(d[k]<140)line[Math.floor(y/3)*NG+Math.floor(xx/3)]=1}
-  const out=new Uint8Array(NG*NG),Q=[];
-  for(let i=0;i<NG;i++)for(const j of [i,(NG-1)*NG+i,i*NG,i*NG+NG-1])if(!line[j]&&!out[j]){out[j]=1;Q.push(j)}
-  while(Q.length){const j=Q.pop(),y=Math.floor(j/NG),xx=j%NG;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=xx+dx,b=y+dy;if(a<0||b<0||a>=NG||b>=NG)continue;const k=b*NG+a;if(!out[k]&&!line[k]){out[k]=1;Q.push(k)}}}
-  nIn=new Uint8Array(NG*NG);let n=0;for(let i=0;i<NG*NG;i++)if(!out[i]){nIn[i]=1;n++}
-  // せんが とじて いない えは ほとんど「そと」に なるので、そのときは ぜんぶを えと みる
-  if(n<NG*NG*.15){nIn.fill(1);n=NG*NG}
-  nInN=n;
-}
-function crMark(x,y){
-  const cv=$('#nurie-cv'),gx=Math.min(NG-1,Math.max(0,Math.floor(x/cv.width*NG))),gy=Math.min(NG-1,Math.max(0,Math.floor(y/cv.height*NG)));
-  if(!nT0)nT0=Date.now();
-  if(!cells[gy*NG+gx]){cells[gy*NG+gx]=1;cellN++;if(!nIn||nIn[gy*NG+gx])nInHit++}
-}
+function crMark(){if(!nT0)nT0=Date.now()}
 // 1かいの ひと ふでは、うわがきに なめらかな せんで かき（かるい）、はなした ときに したの かみへ うつす
 function crayon(x0,y0,x1,y1){
   const cv=$('#nurie-cv'),R=SIZES[nSize][1]*(cv.width/1000)/2,er=nCol===-1;
@@ -4841,7 +4924,7 @@ function crayon(x0,y0,x1,y1){
   const t=$('#nurie-tmp').getContext('2d');
   t.strokeStyle=crPattern(t,NCOL[nCol][1]);t.lineWidth=R*2;t.lineCap='round';t.lineJoin='round';
   t.beginPath();t.moveTo(x0,y0);t.lineTo(x1,y1);t.stroke();
-  crMark(x1,y1);
+  crMark();
 }
 function crCommit(){
   const tmp=$('#nurie-tmp'),c=$('#nurie-cv').getContext('2d');
@@ -4849,23 +4932,22 @@ function crCommit(){
   tmp.getContext('2d').clearRect(0,0,tmp.width,tmp.height);
 }
 // もどす ための しゃしん（キャンバスの コピー。getImageData より ずっと はやい）
-function snap(){const cv=$('#nurie-cv'),o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0);hist.push(o);if(hist.length>6)hist.shift()}
-const cvE=$('#nurie-cv');
+function snap(){const cv=$('#nurie-cv'),o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;o.getContext('2d').drawImage(cv,0,0);o.mes=nMes&&nMes.slice();hist.push(o);if(hist.length>6)hist.shift()}
+const cvE=$('#nurie-cv'),nPt=p=>[p[0]/cvE.width*NQ,p[1]/cvE.height*NQ];
 cvE.addEventListener('pointerdown',e=>{
   if(e.pointerType==='pen')penSeen=true;
   if(e.pointerType==='touch'&&penSeen)return;
   e.preventDefault();
   try{cvE.setPointerCapture(e.pointerId)}catch(_){}
-  snap();
-  crDown=true;lastP=cpos(e);crayon(lastP[0],lastP[1],lastP[0],lastP[1]);
+  snap();nurieHintOff();
+  crDown=true;lastP=cpos(e);nPath=[nPt(lastP)];crayon(lastP[0],lastP[1],lastP[0],lastP[1]);
 });
 cvE.addEventListener('pointermove',e=>{
   if(!crDown)return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  for(const ev of (evs.length?evs:[e])){const p=cpos(ev);crayon(lastP[0],lastP[1],p[0],p[1]);lastP=p}
-  updNurie();
+  for(const ev of (evs.length?evs:[e])){const p=cpos(ev);crayon(lastP[0],lastP[1],p[0],p[1]);lastP=p;nPath.push(nPt(p))}
 });
-const endD=()=>{if(crDown){crDown=false;crCommit();updNurie();const k=Math.floor(pct()/20);if(k>(endD.k||0)){endD.k=k;say(praiseText())}}};
+const endD=()=>{if(crDown){crDown=false;crCommit();nurieStroke();nurieMeasure();updNurie();const k=Math.floor(pct()/20);if(k>(endD.k||0)){endD.k=k;say(praiseText())}}};
 cvE.addEventListener('pointerup',endD);cvE.addEventListener('pointercancel',endD);
 function buildPal(){
   const box=$('#nurie-pal');box.innerHTML='';
@@ -4880,12 +4962,12 @@ function startNurie(){
   openErabu('nurie',nurieList,(S.nurieIdx||0)%nurieAll(),async(i,p)=>{nIdx=i;S.nurieIdx=i;save();await preOri('nurie',p.u);goNurie()});
 }
 function goNurie(){
-  show('nurie');nCol=0;nSize=0;endD.k=0;drawNurie();buildPal();
+  show('nurie');nCol=0;nSize=1;endD.k=0;drawNurie();buildPal();
   $('#nurie-size').textContent='ふとさ: '+SIZES[nSize][0];
   say((S.name?S.name+'、':'')+nName()+'を ぬろうね！ クレヨンで すきな いろを ぬってね');
 }
-$('#nurie-reset').onclick=()=>{const c=cvE.getContext('2d');snap();c.clearRect(0,0,cvE.width,cvE.height);cells=new Uint8Array(NG*NG);cellN=0;nInHit=0;endD.k=0;updNurie()};
-$('#nurie-undo').onclick=()=>{const s=hist.pop();if(s){const c=cvE.getContext('2d');c.clearRect(0,0,cvE.width,cvE.height);c.drawImage(s,0,0);updNurie()}};
+$('#nurie-reset').onclick=()=>{const c=cvE.getContext('2d');snap();c.clearRect(0,0,cvE.width,cvE.height);nBack=0;endD.k=0;if(nMes)nMes=new Uint8Array(NQ*NQ);nurieMeasure();updNurie()};
+$('#nurie-undo').onclick=()=>{const s=hist.pop();if(s){const c=cvE.getContext('2d');c.clearRect(0,0,cvE.width,cvE.height);c.drawImage(s,0,0);if(s.mes)nMes=s.mes;nurieMeasure();updNurie()}};
 $('#nurie-size').onclick=()=>{nSize=(nSize+1)%SIZES.length;$('#nurie-size').textContent='ふとさ: '+SIZES[nSize][0]};
 $('#nurie-next').onclick=startNurie;
 async function saveNurie(){
@@ -4900,7 +4982,13 @@ async function saveArt(pre,cv){
   await refreshMedia();
 }
 $('#nurie-done').onclick=async()=>{
-  if(pct()<60){say('まだ しろい ところが あるよ。もうすこし ぬろうね');return}
+  nurieMeasure(true);updNurie();
+  if(pct()<N_COV){say('まだ しろい ところが あるよ。もうすこし ぬろうね');nurieHint('in');return}
+  // はみだし・いろの かずは、3かい いわれても むずかしい ときは すこし ゆるめる
+  const e=nBack>=3;
+  if(nQ.out>N_OUT*(e?1.7:1)){nBack++;say('せんから はみだした ところを、けしごむで けしてみよう');nurieHint('out');return}
+  if(nQ.mes>N_MES*(e?2:1)){nBack++;say('せんを こえた ところを、ていねいに ぬりなおそう');nurieHint('mes');return}
+  if(!e&&nQ.cols<N_COL){nBack++;say('ちがう いろも つかって ぬってみよう');return}
   if(nurieMin()<120){say('もうすこし ていねいに ぬってみよう');return}
   try{await saveNurie()}catch(e){}
   finish('nurie',nName()+' が かんせい！ ギャラリーに かざったよ！');
@@ -5215,7 +5303,7 @@ $('#dc-del').onclick=e=>armed(e.currentTarget,()=>{
 });
 
 const START={count:startCount,hira:()=>startKana('hira'),kata:()=>startKana('kata'),num:()=>startKana('num'),math:startCalc,imi:startCalc,shop:startShop,kotoba:startKotoba,nakama:startNakama,migi:startMigi,tokei:startTokei,kokki:startKokki,doubutsu:startDoubutsu,kimari:startKimari,robot:startRobot,howmany:()=>startQuiz('howmany'),compare:()=>startQuiz('compare'),memory:startMemory,trace:startTrace,nurie:startNurie,react:startReact,abc:startAbc,eigo:startEigo,dance:startDance};
-for(const k in START){const f=START[k];START[k]=()=>{RUN={n:0,ok:0,ms:0};f()}}
+for(const k in START){const f=START[k];START[k]=()=>{RUN={n:0,ok:0,ms:0,wait:0};f()}}
 buildMissions();
 $('#tv-btn').onclick=openTV;$('#to-book').onclick=openHouse;$('#to-know').onclick=openKnowBook;$('#set-lock').onchange=e=>{S.lockOff=!e.target.checked;save();syncTicketApps()};$('#set-know').onchange=e=>{S.knowOff=!e.target.checked;save()};$('#to-album').onclick=openAlbum;
 show('home');syncTicketApps();
