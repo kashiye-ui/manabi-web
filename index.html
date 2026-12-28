@@ -129,6 +129,38 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid var(-
 .kz-it{background:var(--surface);border:3px solid var(--line);border-radius:18px;padding:6px;display:flex;flex-direction:column;gap:4px;color:var(--ink);font-weight:900;font-size:15px}
 .kz-it .th{position:relative;display:block;height:0;padding-bottom:75%;border-radius:12px;overflow:hidden}
 .kz-it .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 47とどうふけん：えが 2まい＋ちず */
+.pf-pics{display:grid;grid-template-columns:62fr 38fr;gap:10px;min-width:0}
+.pf-pics>.pf-r{display:grid;grid-template-rows:1fr 1fr;gap:10px;min-width:0}
+.pf-ph{position:relative;border-radius:18px;overflow:hidden;background:var(--surface);min-width:0}
+.pf-ph.big{height:0;padding-bottom:75%}
+.pf-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pf-cap{position:absolute;left:8px;bottom:8px;background:rgba(16,24,42,.78);color:#fff;font-weight:900;font-size:15px;border-radius:999px;padding:3px 12px}
+.pf-map{position:relative;border-radius:18px;overflow:hidden;background:color-mix(in srgb,#4BA3E3 40%,var(--surface));min-width:0}
+.pf-map svg{position:absolute;inset:0;width:100%;height:100%}
+.pf-map path{stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.pf-dot{fill:none;stroke:#E5484D;stroke-width:14;animation:pfdot 1.6s ease-in-out infinite}
+@keyframes pfdot{50%{opacity:.25}}
+.pf .know-s{font-size:clamp(17px,2.9vh,25px);line-height:1.6}
+.pf .know-s span{margin-bottom:4px}
+.pf .know-s,.pf .know-q,.pf .know-x{word-break:keep-all;overflow-wrap:anywhere}
+.pf-list.rg{grid-template-columns:1fr 1fr;grid-auto-rows:minmax(84px,1fr);align-content:stretch}
+.pf .know-txt h2 small{font-size:.5em;color:var(--muted);margin-left:.5em}
+.pf .know-q{margin-top:8px}
+.pf .know-main{align-content:start}
+.pf .know-c button svg{width:64px;height:52px}
+.pf-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr);gap:12px}
+.pf-main .pf-map path{cursor:pointer;stroke-width:2.5}
+.pf-main .pf-map text{font-weight:900;fill:#10182A;stroke:#fff;stroke-width:3px;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.pf-list{overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;grid-auto-rows:max-content;align-content:start}
+.pf-rg{border:0;border-radius:20px;min-height:84px;font-weight:900;font-size:22px;color:#10182A;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pf-rg small{font-size:15px;opacity:.75}
+.pf-new{filter:grayscale(.85);opacity:.6}
+.kz-map{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px;background:#FFC83D;color:#16263D;border:0;border-radius:20px;min-height:76px;font-weight:900;font-size:24px}
+@media (orientation:landscape){.pf .know-main{align-content:stretch;grid-template-columns:minmax(0,min(54%,calc((100dvh - 250px) * 1.333))) minmax(0,1fr)}
+  .pf .know-s{font-size:clamp(16px,2.7vh,25px);line-height:1.45}.pf .know-s span{margin-bottom:2px}.pf .know-x{margin-top:6px}
+  .pf-pics{grid-template-columns:1fr}.pf-pics>.pf-r{grid-template-rows:none;grid-template-columns:1fr 1fr;height:min(150px,20vh)}
+  .pf-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}}
 @media (orientation:landscape){.know-main{grid-template-columns:minmax(0,min(56%,calc((100dvh - 90px) * 1.333))) minmax(0,1fr);align-items:center}}
 /* ひらがなの ことば（2〜3もじ）。おおきさは JS（kwFit）で px で きめる（タブレットの WebView で aspect-ratio が きかない ことが あるため） */
 #v-kana.word .kana-wrap{display:none}
@@ -1437,6 +1469,7 @@ main>section:not([hidden]){display:flex;flex-direction:column;flex:1;min-height:
 <script>/* かぞくの こえ（なまえ入り）は APK だけに ある family.js から たす */(function(){const m=window.VOICE_MANIFEST,f=window.VOICE_FAMILY;if(m&&f){m.clips=Object.assign({},m.clips||{},f.clips||{});m.sentences=Object.assign({},m.sentences||{},f.sentences||{});if(f.name)m.name=f.name;if(f.nameClip)m.nameClip=f.nameClip}})()</script>
 <script src="sozai/sozai.js"></script>
 <script src="zukan/animals.js"></script>
+<script src="know/pref.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const HIRA=[["あ","あめ","☔"],["い","いぬ","🐶"],["う","うさぎ","🐰"],["え","えんぴつ","✏️"],["お","おにぎり","🍙"],["か","かめ","🐢"],["き","きつね","🦊"],["く","くるま","🚗"],["け","けむし","🐛"],["こ","こあら","🐨"],["さ","さかな","🐟"],["し","しまうま","🦓"],["す","すいか","🍉"],["せ","せっけん","🧼"],["そ","そら","🌤️"],["た","たこ","🐙"],["ち","ちょうちょ","🦋"],["つ","つき","🌙"],["て","てがみ","✉️"],["と","とり","🐦"],["な","なす","🍆"],["に","にんじん","🥕"],["ぬ","ぬいぐるみ","🧸"],["ね","ねこ","🐱"],["の","のりもの","🚌"],["は","はな","🌸"],["ひ","ひこうき","✈️"],["ふ","ふうせん","🎈"],["へ","へび","🐍"],["ほ","ほし","⭐"],["ま","まめ","🫘"],["み","みかん","🍊"],["む","むし","🪲"],["め","めがね","👓"],["も","もも","🍑"],["や","やま","⛰️"],["ゆ","ゆき","⛄"],["よ","よる","🌃"],["ら","らくだ","🐫"],["り","りんご","🍎"],["る","るびー","💎"],["れ","れもん","🍋"],["ろ","ろうそく","🕯️"],["わ","わに","🐊"],["を","ほんを　よむ","📖"],["ん","ぱん","🍞"]];
@@ -2727,9 +2760,13 @@ const KNOW=[
 {id:'tanuki',t:'animal',n:'タヌキ',s:['タヌキは、にほんの やまや まちの ちかくに すんでいるよ。','めの まわりが くろくて、マスクを しているみたいだね。','よるに なると、たべものを さがして あるくんだ。'],q:'タヌキの めの まわりは なにいろかな？',c:[['⚫','くろ'],['⚪','しろ'],['🔴','あか']],x:'タヌキは、イヌの なかま なんだよ。',p:'a Japanese raccoon dog tanuki in a forest at dusk, black mask-like markings around its eyes'},
 {id:'snail',t:'animal',n:'カタツムリ',s:['カタツムリは、せなかに うずまきの からを せおっているよ。','あたまの つのの さきに、めが あるんだ。','じめじめした ばしょが すきだよ。'],q:'カタツムリの めは どこに あるかな？',c:[['📡','つのの さき'],['🐌','からの なか'],['👣','あしの うら']],x:'カタツムリは、からの なかに かくれる ことも できるよ。',p:'a garden snail with a spiral shell crawling on a wet green leaf, eyes on its tentacles visible, rainy day'}
 ];
+// 47とどうふけん（know/pref.js）：しゃしん 2まい・ちず・1かいめの もんだい・「どこかな」の もんだい
+const PREFD=window.PREF||{reg:[],items:[],credit:[]};
+PREFD.items.forEach(x=>KNOW.push(x));
+const PREF_C={hokkaido:'#8EC5FF',tohoku:'#7FE0C0',kanto:'#FFD166',chubu:'#FFAD7A',kinki:'#F8A5C8',chugoku:'#C3B1FF',shikoku:'#B5E36B',kyushu:'#FF9A9A'};
 /* ---- しっているかな？：その日の さいしょ、つかった じかんが 30ぷん・1じかんに なったら、ホームに もどった くぎりで 1つ（1にち 3かいまで）
    本物らしい絵＋おはなし＋3たくの もんだい。みた ものは「しってる ずかん」に たまる。チケットや スタンプとは かんけい ない ---- */
-const KNOW_T={animal:'きょうの どうぶつ',season:'きょうの きせつ',body:'きょうの からだ',space:'きょうの うちゅう',ride:'きょうの のりもの',food:'きょうの たべもの',world:'きょうの せかい',job:'きょうの おしごと',wonder:'きょうの ふしぎ',word:'きょうの ひとこと'};
+const KNOW_T={animal:'きょうの どうぶつ',season:'きょうの きせつ',body:'きょうの からだ',space:'きょうの うちゅう',ride:'きょうの のりもの',food:'きょうの たべもの',world:'きょうの せかい',job:'きょうの おしごと',wonder:'きょうの ふしぎ',word:'きょうの ひとこと',pref:'きょうの にほん'};
 const KNOW_AT=[0,1800,3600];   // その日に つかった じかん（びょう）：さいしょ・30ぷん・1じかん
 const KNOW_SAY={'119':'いちいちきゅう','110':'ひゃくとお','117':'いちいちなな'};
 function knowS(){const k=S.know=S.know||{};if(k.day!==today()){k.day=today();k.n=0;k.act=0;k.today=[]}k.seen=k.seen||{};k.ans=k.ans||{};k.today=k.today||[];return k}
@@ -2745,7 +2782,9 @@ function knowPick(){
   const sea=KNOW.filter(x=>x.d&&knowInWin(x.d,md)&&!(k.seen[x.id]&&now-k.seen[x.id]<300*DAY)&&!k.today.includes(x.id)).sort((a,b)=>knowWinLen(a.d)-knowWinLen(b.d));
   if(sea.length)return sea[0];
   const pool=KNOW.filter(x=>!x.d&&!k.today.includes(x.id));
-  const fresh=pool.filter(x=>!k.seen[x.id]);
+  // とどうふけんは、よく きく ところ（lv 1）から じゅんばんに
+  let fresh=pool.filter(x=>!k.seen[x.id]);
+  const plv=Math.min(...fresh.filter(x=>x.t==='pref').map(x=>x.lv));fresh=fresh.filter(x=>x.t!=='pref'||x.lv===plv);
   const cand=fresh.length?fresh:pool.slice().sort((a,b)=>k.seen[a.id]-k.seen[b.id]).slice(0,12);
   // しばらく でていない テーマから
   const tl={};KNOW.forEach(x=>{tl[x.t]=Math.max(tl[x.t]||0,k.seen[x.id]||0)});
@@ -2766,7 +2805,52 @@ function knowMaybe(retry){
 // こえが ぜんぶ おわったら cb（ながくても 45びょうで すすむ）
 function knowAfter(cb,tok){const t0=Date.now();const f=()=>{if(knowAfter.tok!==tok)return;if((!spk.busy&&!spk.q.length&&Date.now()-t0>500)||Date.now()-t0>45000)cb();else setTimeout(f,250)};setTimeout(f,400)}
 knowAfter.tok=0;
-function knowOpen(it,auto){
+// にほんちずの SVG。opt：hi＝ひからせる けん、reg＝その ちほうだけ おおきく
+function prefSvg(hi,reg){
+  const L=PREFD.items,k=knowS();let vb='0 0 990 1090',g='';
+  L.forEach((p,i)=>{
+    if(reg&&p.reg!==reg)return;
+    const oki=reg==='kyushu'&&p.id==='pref_okinawa';   // きゅうしゅうを おおきく する ときは、おきなわを したに ならべる
+    const f=hi?(p===hi?'#E5484D':'#F4F1E6'):reg&&!k.seen[p.id]?'#E3E8EE':PREF_C[p.reg];   // まだ みて いない けんは しろ。みると いろが つく
+    g+='<path d="'+p.map[0]+'" data-i="'+i+'" fill="'+f+'"'+(oki?' transform="translate(130 890)"':'')+'/>'});
+  if(hi)g+='<circle class="pf-dot" cx="'+hi.map[1]+'" cy="'+hi.map[2]+'" r="70"/>';
+  g+=!reg?'<path d="M60 215h160v-150" fill="none" style="stroke-width:4;stroke-dasharray:14 10;pointer-events:none"/>':'';
+  return '<svg viewBox="'+vb+'" aria-label="にほんちず">'+g+'</svg>';
+}
+const prefShape=p=>{return '<svg data-shape viewBox="0 0 10 10"><path d="'+p.map[0]+'" fill="'+PREF_C[p.reg]+'" stroke="#10182A" vector-effect="non-scaling-stroke" stroke-width="1.5"/></svg>'};
+// SVGの わくを なかみに あわせる（がめんに いれた あとで）
+function prefFit(svg,pad){let a=1e9,b=1e9,c=-1e9,d=-1e9;svg.querySelectorAll('path').forEach(p=>{const r=p.getBBox(),t=/translate\((\d+) (\d+)\)/.exec(p.getAttribute('transform')||''),x=r.x+(t?+t[1]:0),y=r.y+(t?+t[2]:0);a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x+r.width);d=Math.max(d,y+r.height)});
+  svg.setAttribute('viewBox',[a-pad,b-pad,c-a+2*pad,d-b+2*pad].join(' '));return Math.max(c-a,d-b)}
+// 「どこかな」の こたえ：ちがう ちほうから 2つ。もう みた けんを さきに つかう
+function prefChoices(it){
+  const k=knowS(),o=shuffle(PREFD.items.filter(p=>p.reg!==it.reg)).sort((a,b)=>(k.seen[b.id]?1:0)-(k.seen[a.id]?1:0)||a.lv-b.lv).slice(0,6);
+  const a=o[rnd(o.length)],b=shuffle(o.filter(p=>p.reg!==a.reg))[0]||o.find(p=>p!==a);
+  return [it,a,b].map((p,i)=>({w:p.n,ok:i===0,p}));
+}
+function openPrefMap(reg){
+  const k=knowS(),L=PREFD.items,seen=L.filter(p=>k.seen[p.id]).length,rn=(PREFD.reg.find(r=>r[0]===reg)||[])[1];
+  document.querySelectorAll('.know-ov').forEach(o=>o.remove());
+  const ov=document.createElement('div');ov.className='know-ov pf';
+  ov.innerHTML='<div class="know-top"><button class="back">もどる</button><span class="know-badge">🗾 にほん ちず</span><span class="know-lab"></span></div><div class="pf-main"><div class="pf-map">'+prefSvg(null,reg)+'</div><div class="pf-list"></div></div>';
+  ov.querySelector('.know-lab').textContent=(reg?rn+(reg==='hokkaido'?'':' ちほう')+'　':'')+'みた けん '+seen+' / '+L.length;
+  ov.querySelector('.back').onclick=()=>{sayCut();ov.remove();reg?openPrefMap():openKnowBook()};
+  const g=ov.querySelector('.pf-list'),svg=ov.querySelector('.pf-map svg');
+  const go=p=>{ov.remove();knowOpen(p,false,()=>openPrefMap(p.reg))};
+  if(!reg)g.classList.add('rg');
+  if(!reg)PREFD.reg.forEach(([id,n])=>{const c=L.filter(p=>p.reg===id),b=document.createElement('button');b.className='pf-rg';b.style.background=PREF_C[id];
+    b.innerHTML='<span></span><small></small>';b.firstChild.textContent=n;b.lastChild.textContent=c.filter(p=>k.seen[p.id]).length+' / '+c.length;
+    b.onclick=()=>openPrefMap(id);g.appendChild(b)});
+  else L.filter(p=>p.reg===reg).forEach(p=>{const b=document.createElement('button');b.className='kz-it';b.innerHTML='<span class="th"><img alt=""></span><span class="nm"></span>';
+    const im=b.querySelector('img');im.src=wAsset('know/'+p.id+'.webp');if(!k.seen[p.id])im.className='pf-new';
+    b.querySelector('.nm').textContent=(k.ans[p.id]?'⭐':'')+((k.a2||{})[p.id]?'⭐':'')+p.n;b.onclick=()=>go(p);g.appendChild(b)});
+  svg.querySelectorAll('path[data-i]').forEach(e=>e.onclick=()=>{const p=L[+e.dataset.i];reg?go(p):openPrefMap(p.reg)});
+  document.body.appendChild(ov);
+  if(reg){const w=prefFit(svg,16),fs=Math.round(w/(reg==='chubu'||reg==='kyushu'?17:14));
+    L.filter(p=>p.reg===reg).forEach(p=>{const t=document.createElementNS('http://www.w3.org/2000/svg','text'),o=p.id==='pref_okinawa';t.setAttribute('x',p.map[1]+(o?130:0)-(p.id==='pref_ishikawa'?fs*.8:0));t.setAttribute('y',p.map[2]+(o?890:0)+fs/3-(p.id==='pref_ishikawa'?fs*.8:0));t.setAttribute('font-size',fs);
+      t.textContent=p.n.replace(/(けん|と|ふ)$/,'');svg.appendChild(t)})}
+  say(reg?rn+(reg==='hokkaido'?'':' ちほう')+'だよ。みたい けんを おしてね。':'にほん ちずだよ。いきたい ところを おしてね。',true);
+}
+function knowOpen(it,auto,back){
   const k=knowS();
   if(auto){k.n++;k.seen[it.id]=Date.now();k.today.push(it.id);save()}
   else if(!k.seen[it.id]){k.seen[it.id]=Date.now();save()}
@@ -2776,37 +2860,47 @@ function knowOpen(it,auto){
   ov.innerHTML='<div class="know-top"><span class="know-badge">しっているかな？</span><span class="know-lab"></span><button class="btn ghost know-skip" hidden>あとで</button></div>'+
     '<div class="know-main"><div class="know-pic"><img alt=""></div><div class="know-txt"><h2></h2><p class="know-s"></p><div class="know-q" hidden></div><div class="know-c" hidden></div><div class="know-x" hidden></div><button class="btn know-end" hidden>おしまい</button></div></div>';
   const q=s=>ov.querySelector(s);
-  q('.know-lab').textContent=KNOW_T[it.t];q('h2').textContent=it.n;q('img').src=wAsset('know/'+it.id+'.webp');
+  // とどうふけん：1かい せいかい した あとは、なまえを かくして「どこかな」の もんだいから
+  const pf=it.t==='pref',s2=pf&&k.ans[it.id]===1;
+  if(pf){ov.classList.add('pf');const P=q('.know-pic'),b=document.createElement('div');b.className='pf-pics';
+    b.innerHTML='<div class="pf-ph big"><img alt=""><span class="pf-cap"></span></div><div class="pf-r"><div class="pf-ph"><img alt=""><span class="pf-cap"></span></div><div class="pf-map"></div></div>';P.replaceWith(b);
+    const im=b.querySelectorAll('img'),cp=b.querySelectorAll('.pf-cap');im[1].src=wAsset('know/'+it.id+'_b.webp');cp[0].textContent=it.m;cp[1].textContent=it.b}
+  const reveal=()=>{q('h2').textContent=it.n;q('h2').hidden=q('.know-s').hidden=false;
+    if(pf){const sm=document.createElement('small');sm.textContent=it.kj;q('h2').appendChild(sm);q('.pf-map').innerHTML=prefSvg(it);ov.querySelectorAll('.pf-cap').forEach(x=>x.hidden=false)}};
+  q('.know-lab').textContent=KNOW_T[it.t];q('img').src=wAsset('know/'+it.id+'.webp');
+  if(s2){q('h2').hidden=q('.know-s').hidden=true;ov.querySelectorAll('.pf-cap').forEach(x=>x.hidden=true);q('.pf-map').innerHTML=prefSvg()}else reveal();
   it.s.forEach(t=>{const sp=document.createElement('span');sp.textContent=t;q('.know-s').appendChild(sp)});
-  const ch=shuffle(it.c.map((c,i)=>({e:c[0],w:c[1],ok:i===0})));
-  const close=()=>{knowAfter.tok++;sayCut();ov.remove();renderHome()};
+  const ch=shuffle(s2?prefChoices(it):it.c.map((c,i)=>({e:c[0],w:c[1],ok:i===0}))),qt=s2?it.q2:it.q,xt=s2?it.s[it.qs]:it.x;
+  const close=()=>{knowAfter.tok++;sayCut();ov.remove();back?back():renderHome()};
   q('.know-skip').onclick=close;q('.know-end').onclick=close;
   setTimeout(()=>{if(ov.isConnected)q('.know-skip').hidden=false},10000);
   let done=false;
-  ch.forEach(c=>{const b=document.createElement('button');b.innerHTML='<b></b><span></span>';b.querySelector('b').textContent=c.e;b.querySelector('span').textContent=c.w;
+  ch.forEach(c=>{const b=document.createElement('button');b.innerHTML='<b></b><span></span>';if(c.p)b.querySelector('b').innerHTML=prefShape(c.p);else b.querySelector('b').textContent=c.e;b.querySelector('span').textContent=c.w;
     b.onclick=()=>{
       if(done){say(KNOW_SAY[c.w]||c.w,true);return}
       done=true;knowAfter.tok++;sayCut();
       const right=ch.find(x=>x.ok);
       ov.querySelectorAll('.know-c button').forEach((x,i)=>x.classList.add(ch[i].ok?'ok':'ng'));
-      if(c.ok){chime(2);say('せいかい！ '+it.x,true)}else{say('ざんねん。こたえは、'+(KNOW_SAY[right.w]||right.w)+'。'+it.x,true)}
-      q('.know-x').textContent=(c.ok?'⭕ せいかい！ ':'こたえは「'+right.w+'」。')+it.x;q('.know-x').hidden=false;
-      k.ans[it.id]=c.ok?1:0;if(k.today.includes(it.id)){k.log=(k.log||[]).concat([[Date.now(),it.id,c.ok?1:0]]).slice(-60)}save();
+      if(c.ok){chime(2);say('せいかい！ '+xt,true)}else{say('ざんねん。こたえは、'+(KNOW_SAY[right.w]||right.w)+'。'+xt,true)}
+      q('.know-x').textContent=(c.ok?'⭕ せいかい！ ':'こたえは「'+right.w+'」。')+(s2?'':xt);q('.know-x').hidden=false;
+      if(s2){reveal();if(c.ok)(k.a2=k.a2||{})[it.id]=1}else k.ans[it.id]=c.ok?1:0;if(k.today.includes(it.id)){k.log=(k.log||[]).concat([[Date.now(),it.id,c.ok?1:0]]).slice(-60)}save();
       setTimeout(()=>{if(ov.isConnected)q('.know-end').hidden=false},1200);
     };q('.know-c').appendChild(b)});
   document.body.appendChild(ov);
-  say((S.name?S.name+'、':'')+'しっているかな？');say(KNOW_T[it.t]+'は、'+it.n+'！');it.s.forEach(t=>say(t));
-  knowAfter(()=>{if(!ov.isConnected||done)return;q('.know-q').textContent=it.q;q('.know-q').hidden=false;q('.know-c').hidden=false;
-    say(it.q);ch.forEach(c=>say(KNOW_SAY[c.w]||c.w))},tok);
+  say((S.name?S.name+'、':'')+'しっているかな？');if(!s2){say(KNOW_T[it.t]+'は、'+it.n+'！');it.s.forEach(t=>say(t))}
+  knowAfter(()=>{if(!ov.isConnected||done)return;q('.know-q').textContent=qt;q('.know-q').hidden=false;q('.know-c').hidden=false;
+    ov.querySelectorAll('.know-c svg').forEach(e=>prefFit(e,4));   // みえてから はかる（かくれて いると 0に なる）
+    say(qt);ch.forEach(c=>say(KNOW_SAY[c.w]||c.w))},tok);
 }
 // しってる ずかん：みた おはなしが たまっていく。おすと もういちど みられる
 function openKnowBook(){
-  const k=knowS(),list=KNOW.filter(x=>k.seen[x.id]).sort((a,b)=>k.seen[b.id]-k.seen[a.id]);
+  const k=knowS(),list=KNOW.filter(x=>x.t!=='pref'&&k.seen[x.id]).sort((a,b)=>k.seen[b.id]-k.seen[a.id]);
   const ov=document.createElement('div');ov.className='know-ov';
   ov.innerHTML='<div class="know-top"><button class="back">もどる</button><span class="know-badge">しってる ずかん</span><span class="know-lab"></span></div><div class="kz-grid"></div>';
-  ov.querySelector('.know-lab').textContent=list.length+' / '+KNOW.length;
+  ov.querySelector('.know-lab').textContent=list.length+' / '+KNOW.filter(x=>x.t!=='pref').length;
   ov.querySelector('.back').onclick=()=>{sayCut();ov.remove();renderHome()};
   const g=ov.querySelector('.kz-grid');
+  if(PREFD.items.length){const b=document.createElement('button');b.className='kz-map';b.textContent='🗾 にほん ちず　'+PREFD.items.filter(x=>k.seen[x.id]).length+' / '+PREFD.items.length;b.onclick=()=>{ov.remove();openPrefMap()};g.appendChild(b)}
   if(!list.length){const p=document.createElement('p');p.className='know-s';p.textContent='まだ ないよ。ミッションを していると「しっているかな？」が でてくるよ。';g.appendChild(p)}
   list.forEach(it=>{const b=document.createElement('button');b.className='kz-it';b.innerHTML='<span class="th"><img alt="" loading="lazy"></span><span class="nm"></span>';
     b.querySelector('img').src=wAsset('know/'+it.id+'.webp');b.querySelector('.nm').textContent=(k.ans[it.id]?'⭐ ':'')+it.n;
@@ -3445,6 +3539,10 @@ function zukanCredits(){
     r.innerHTML='<b></b> <span></span><br><small></small>';r.querySelector('b').textContent=n+'（'+t+'）';
     r.querySelector('span').textContent=c.author+' ／ '+(c.license||'');
     r.querySelector('small').textContent=c.title+'　'+(c.url||'');L.appendChild(r)});
+  // しってる ずかんの とどうふけん
+  if(PREFD.credit.length){const h=document.createElement('h3');h.textContent='しりょうのクレジット（しってる ずかん・都道府県）';const p=document.createElement('p');p.className='small';p.textContent='写真は Wikimedia Commons のものを、それぞれのライセンスに従って使っています（切り抜き・縮小しています。CC BY-SA の写真は、加工したものも同じライセンスです）。日本地図は Natural Earth（パブリックドメイン）から作りました。';L.appendChild(h);L.appendChild(p);
+    PREFD.credit.forEach(([n,t,c])=>{const r=document.createElement('div');r.className='zk-row';r.innerHTML='<b></b> <span></span><br><small></small>';r.querySelector('b').textContent=n+'（'+t+'）';
+      r.querySelector('span').textContent=c.author+' ／ '+c.license;r.querySelector('small').textContent=c.title+'　'+c.url+(c.licenseUrl?'　'+c.licenseUrl:'');L.appendChild(r)})}
   const x=document.createElement('button');x.className='btn';x.textContent='とじる';x.onclick=()=>d.remove();
   box.appendChild(x);d.appendChild(box);document.body.appendChild(d);
 }
